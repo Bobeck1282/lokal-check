@@ -1,0 +1,58 @@
+alias: "Lokal-Check: Neuen Außenkontakt melden"
+description: >-
+  Meldet ans Pixel 8 Pro, wenn ein Gerät neu Kontakt nach außen hat oder ein
+  gesperrtes Gerät es neu versucht. Verglichen wird mit der vorigen Abfrage.
+triggers:
+  - trigger: state
+    entity_id: sensor.buro_lokal_check_gerate_mit_aussenkontakt
+    attribute: devices
+    id: kontakt
+  - trigger: state
+    entity_id: sensor.buro_lokal_check_gesperrte_gerate_mit_versuchen
+    attribute: devices
+    id: versuch
+conditions:
+  - condition: template
+    note: Nach Neustart oder Ausfall fehlt der Vergleich, sonst wäre alles "neu".
+    value_template: >-
+      {{ trigger.platform == 'state'
+         and trigger.from_state is not none and trigger.to_state is not none
+         and is_number(trigger.from_state.state)
+         and is_number(trigger.to_state.state) }}
+actions:
+  - variables:
+      alt: "{{ trigger.from_state.attributes.devices | map(attribute='name') | list }}"
+      neu: "{{ trigger.to_state.attributes.devices | rejectattr('name', 'in', alt) | list }}"
+  - condition: template
+    value_template: "{{ neu | count > 0 }}"
+  - choose:
+      - alias: Neuer Kontakt nach außen
+        conditions:
+          - condition: trigger
+            id: kontakt
+        sequence:
+          - action: notify.mobile_app_pixel_8_pro
+            data:
+              title: "🌐 Neuer Kontakt nach außen"
+              message: >-
+                {% for d in neu %}{{ d.name }} ({{ d.network }}): {{ d.traffic_mb_24h }} MB{{ '' if loop.last else '\n' }}{% endfor %}
+              data:
+                channel: Lokal-Check
+                tag: lokal_check_kontakt
+                clickAction: /dashboard-verbrauch/lokal-check
+      - alias: Gesperrtes Gerät versucht es neu
+        conditions:
+          - condition: trigger
+            id: versuch
+        sequence:
+          - action: notify.mobile_app_pixel_8_pro
+            data:
+              title: "🛡️ Gesperrtes Gerät will ins Internet"
+              message: >-
+                {% for d in neu %}{{ d.name }}: {{ d.attempts_24h }} Versuche, Ziel {{ d.top_destinations[0].ip }} ({{ d.top_destinations[0].country or '?' }}){{ '' if loop.last else '\n' }}{% endfor %}
+              data:
+                channel: Lokal-Check
+                tag: lokal_check_versuch
+                clickAction: /dashboard-verbrauch/lokal-check
+mode: queued
+max: 5

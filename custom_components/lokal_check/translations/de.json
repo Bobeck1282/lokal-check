@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lokal-Check einrichten",
+        "description": "Bewertet, welche deiner Integrationen lokal arbeiten und welche einen Internetdienst brauchen. Es werden keine Daten nach außen gesendet."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Lokal-Check ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstufungen korrigieren",
+        "description": "Deine Auswahl hat Vorrang vor der automatischen Einstufung.",
+        "data": {
+          "force_local": "Als lokal zählen",
+          "force_cloud": "Als Cloud zählen",
+          "ignored": "Nicht mitzählen",
+          "net_include": "Netzwerk: Geräte zusätzlich zählen",
+          "net_exclude": "Netzwerk: Geräte nicht zählen"
+        },
+        "data_description": {
+          "net_include": "Automatisch zählen Geräte, die Home Assistant kennt oder die in einem eigenen VLAN sind."
+        }
+      }
+    },
+    "error": {
+      "duplicate": "Ein Eintrag steht in mehreren Listen. Er darf nur in einer stehen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "score": { "name": "Lokal-Score" },
+      "device_score": { "name": "Geräte-Score" },
+      "local": { "name": "Lokale Integrationen", "unit_of_measurement": "Integrationen" },
+      "cloud": { "name": "Cloud-Integrationen", "unit_of_measurement": "Integrationen" },
+      "unclear": { "name": "Zu prüfen", "unit_of_measurement": "Integrationen" },
+      "net_score": { "name": "Netzwerk-Score" },
+      "net_active": { "name": "Geräte mit Außenkontakt", "unit_of_measurement": "Geräte" },
+      "net_trying": { "name": "Gesperrte Geräte mit Versuchen", "unit_of_measurement": "Geräte" },
+      "net_quiet": { "name": "Gesperrte Geräte ohne Versuche", "unit_of_measurement": "Geräte" },
+      "net_idle": { "name": "Erlaubte Geräte ohne Verkehr", "unit_of_measurement": "Geräte" },
+      "net_unclear": { "name": "Geräte mit unklarem Zugang", "unit_of_measurement": "Geräte" },
+      "net_other": { "name": "Nicht gezählte Geräte", "unit_of_measurement": "Geräte" }
+    }
+  }
+}

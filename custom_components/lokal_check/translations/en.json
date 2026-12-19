@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Lokal-Check",
+        "description": "Rates which of your integrations work locally and which need an internet service. No data is sent anywhere."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Lokal-Check is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Correct ratings",
+        "description": "Your choice takes precedence over the automatic rating.",
+        "data": {
+          "force_local": "Count as local",
+          "force_cloud": "Count as cloud",
+          "ignored": "Do not count",
+          "net_include": "Network: also count these devices",
+          "net_exclude": "Network: do not count these devices"
+        },
+        "data_description": {
+          "net_include": "Devices that Home Assistant knows or that are in a separate VLAN count automatically."
+        }
+      }
+    },
+    "error": {
+      "duplicate": "An entry is in more than one list. It can only be in one."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "score": { "name": "Local score" },
+      "device_score": { "name": "Device score" },
+      "local": { "name": "Local integrations", "unit_of_measurement": "integrations" },
+      "cloud": { "name": "Cloud integrations", "unit_of_measurement": "integrations" },
+      "unclear": { "name": "To check", "unit_of_measurement": "integrations" },
+      "net_score": { "name": "Network score" },
+      "net_active": { "name": "Devices with outside contact", "unit_of_measurement": "devices" },
+      "net_trying": { "name": "Blocked devices with attempts", "unit_of_measurement": "devices" },
+      "net_quiet": { "name": "Blocked devices without attempts", "unit_of_measurement": "devices" },
+      "net_idle": { "name": "Allowed devices without traffic", "unit_of_measurement": "devices" },
+      "net_unclear": { "name": "Devices with unclear access", "unit_of_measurement": "devices" },
+      "net_other": { "name": "Devices not counted", "unit_of_measurement": "devices" }
+    }
+  }
+}

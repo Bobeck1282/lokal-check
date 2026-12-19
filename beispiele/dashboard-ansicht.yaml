@@ -1,0 +1,101 @@
+# Entwurf: neue Ansicht "Lokal-Check" für das Dashboard "Auswertung".
+title: Lokal-Check
+path: lokal-check
+icon: mdi:home-lock
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Wie lokal bin ich?
+        heading_style: title
+        icon: mdi:home-lock
+      - type: gauge
+        entity: sensor.buro_lokal_check_lokal_score
+        name: Integrationen
+        severity: { green: 80, yellow: 50, red: 0 }
+        grid_options: { columns: 4 }
+      - type: gauge
+        entity: sensor.buro_lokal_check_gerate_score
+        name: Geräte
+        severity: { green: 80, yellow: 50, red: 0 }
+        grid_options: { columns: 4 }
+      - type: gauge
+        entity: sensor.buro_lokal_check_netzwerk_score
+        name: Netzwerk
+        severity: { green: 80, yellow: 50, red: 0 }
+        grid_options: { columns: 4 }
+      - type: tile
+        entity: sensor.buro_lokal_check_gerate_mit_aussenkontakt
+        name: Mit Außenkontakt
+        color: orange
+        grid_options: { columns: 6 }
+      - type: tile
+        entity: sensor.buro_lokal_check_gesperrte_gerate_mit_versuchen
+        name: Gesperrt, versucht es
+        color: red
+        grid_options: { columns: 6 }
+      - type: tile
+        entity: sensor.buro_lokal_check_gesperrte_gerate_ohne_versuche
+        name: Gesperrt, ruhig
+        color: green
+        grid_options: { columns: 6 }
+      - type: tile
+        entity: sensor.buro_lokal_check_nicht_gezahlte_gerate
+        name: Nicht gezählt
+        color: grey
+        grid_options: { columns: 6 }
+  - type: grid
+    cards:
+      - type: heading
+        heading: Kontakt nach außen (24 Stunden)
+        heading_style: title
+        icon: mdi:cloud-upload-outline
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {% set e = 'sensor.buro_lokal_check_gerate_mit_aussenkontakt' %}
+          {% set geraete = state_attr(e, 'devices') or [] %}
+          {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
+          {% elif not geraete %}Kein gezähltes Gerät hatte Kontakt nach außen.
+          {% else %}
+          | Gerät | Netz | Daten |
+          |---|---|---:|
+          {% for d in geraete %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% endfor %}
+          {% endif %}
+      - type: heading
+        heading: Blockierte Versuche (24 Stunden)
+        heading_style: title
+        icon: mdi:shield-alert-outline
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {% set e = 'sensor.buro_lokal_check_gesperrte_gerate_mit_versuchen' %}
+          {% set geraete = state_attr(e, 'devices') or [] %}
+          {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
+          {% elif not geraete %}Kein gesperrtes Gerät hat es versucht.
+          {% else %}
+          | Gerät | Versuche | Häufigstes Ziel |
+          |---|---:|---|
+          {% for d in geraete %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ z.ip }} ({{ z.country or '?' }}) |
+          {% endfor %}
+          {% if state_attr(e, 'incomplete') %}
+          Die Liste ist unvollständig, es gab mehr Einträge als abgerufen.
+          {% endif %}
+          {% endif %}
+  - type: grid
+    cards:
+      - type: heading
+        heading: Braucht die Cloud
+        heading_style: title
+        icon: mdi:cloud-outline
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {% for i in state_attr('sensor.buro_lokal_check_cloud_integrationen', 'integrations') or [] %}
+          - **{{ i.name }}**{% if i.devices %} ({{ i.devices }} {{ 'Gerät' if i.devices == 1 else 'Geräte' }}){% endif %}: {{ i.reason }}
+          {% else %}
+          Keine Integration braucht die Cloud.
+          {% endfor %}
