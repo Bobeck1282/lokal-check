@@ -30,21 +30,29 @@ sections:
         entity: sensor.buro_lokal_check_gerate_mit_aussenkontakt
         name: Mit Außenkontakt
         color: orange
+        tap_action: { action: navigate, navigation_path: /dashboard-verbrauch/lokal-check-kontakt }
+        icon_tap_action: { action: navigate, navigation_path: /dashboard-verbrauch/lokal-check-kontakt }
         grid_options: { columns: 6 }
       - type: tile
         entity: sensor.buro_lokal_check_gesperrte_gerate_mit_versuchen
         name: Gesperrt, versucht es
         color: red
+        tap_action: { action: navigate, navigation_path: /dashboard-verbrauch/lokal-check-versuche }
+        icon_tap_action: { action: navigate, navigation_path: /dashboard-verbrauch/lokal-check-versuche }
         grid_options: { columns: 6 }
       - type: tile
         entity: sensor.buro_lokal_check_gesperrte_gerate_ohne_versuche
         name: Gesperrt, ruhig
         color: green
+        tap_action: { action: navigate, navigation_path: /dashboard-verbrauch/lokal-check-ruhig }
+        icon_tap_action: { action: navigate, navigation_path: /dashboard-verbrauch/lokal-check-ruhig }
         grid_options: { columns: 6 }
       - type: tile
         entity: sensor.buro_lokal_check_nicht_gezahlte_gerate
         name: Nicht gezählt
         color: grey
+        tap_action: { action: navigate, navigation_path: /dashboard-verbrauch/lokal-check-nicht-gezaehlt }
+        icon_tap_action: { action: navigate, navigation_path: /dashboard-verbrauch/lokal-check-nicht-gezaehlt }
         grid_options: { columns: 6 }
   - type: grid
     cards:

@@ -1,0 +1,130 @@
+# Unterseiten zu dashboard-ansicht.yaml: je Kachel eine Geräteliste.
+# Die vier Einträge im Dashboard unter "views:" anhängen. Der Pfad
+# /dashboard-verbrauch gehört zum eigenen Dashboard und muss angepasst werden.
+- title: Mit Außenkontakt
+  path: lokal-check-kontakt
+  icon: mdi:cloud-upload-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /dashboard-verbrauch/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Mit Außenkontakt
+          heading_style: title
+          icon: mdi:cloud-upload-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: Diese Geräte hatten in den letzten 24 Stunden Kontakt nach außen.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.buro_lokal_check_gerate_mit_aussenkontakt' %}
+            {% set geraete = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
+            {% elif not geraete %}Kein gezähltes Gerät hatte Kontakt nach außen.
+            {% else %}
+            | Gerät | Netz | Daten |
+            |---|---|---:|
+            {% for d in geraete %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+            {% endfor %}
+            {% endif %}
+- title: Gesperrt, versucht es
+  path: lokal-check-versuche
+  icon: mdi:shield-alert-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /dashboard-verbrauch/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Gesperrt, versucht es
+          heading_style: title
+          icon: mdi:shield-alert-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: Diese Geräte sind gesperrt, haben es in den letzten 24 Stunden aber versucht.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.buro_lokal_check_gesperrte_gerate_mit_versuchen' %}
+            {% set geraete = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
+            {% elif not geraete %}Kein gesperrtes Gerät hat es versucht.
+            {% else %}
+            | Gerät | Versuche | Häufigstes Ziel |
+            |---|---:|---|
+            {% for d in geraete %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ z.ip }} ({{ z.country or '?' }}) |
+            {% endfor %}
+            {% if state_attr(e, 'incomplete') %}
+            Die Liste ist unvollständig, es gab mehr Einträge als abgerufen.
+            {% endif %}
+            {% endif %}
+- title: Gesperrt, ruhig
+  path: lokal-check-ruhig
+  icon: mdi:shield-check-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /dashboard-verbrauch/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Gesperrt, ruhig
+          heading_style: title
+          icon: mdi:shield-check-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: Diese Geräte sind gesperrt und haben es in den letzten 24 Stunden nicht versucht.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.buro_lokal_check_gesperrte_gerate_ohne_versuche' %}
+            {% set geraete = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
+            {% elif not geraete %}Zurzeit ist hier kein Gerät.
+            {% else %}
+            | Gerät | Netz | Integration |
+            |---|---|---|
+            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.integration | default('–') }} |
+            {% endfor %}
+            {% endif %}
+- title: Nicht gezählt
+  path: lokal-check-nicht-gezaehlt
+  icon: mdi:cellphone-link
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /dashboard-verbrauch/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Nicht gezählt
+          heading_style: title
+          icon: mdi:cellphone-link
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: Diese Geräte rechnet Lokal-Check nicht zum Smart Home. Sie ändern den Score nicht.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.buro_lokal_check_nicht_gezahlte_gerate' %}
+            {% set geraete = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
+            {% elif not geraete %}Zurzeit ist hier kein Gerät.
+            {% else %}
+            | Gerät | Netz | Daten |
+            |---|---|---:|
+            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h ~ ' MB' if d.traffic_mb_24h is defined else '–' }} |
+            {% endfor %}
+            {% endif %}
