@@ -35,7 +35,7 @@ actions:
             data:
               title: "🌐 Neuer Kontakt nach außen"
               message: >-
-                {% for d in neu %}{{ d.name }} ({{ d.network }}): {{ d.traffic_mb_24h }} MB{{ '' if loop.last else '\n' }}{% endfor %}
+                {% for d in neu %}{{ d.name }} ({{ 'Standard' if d.network == 'Default' else d.network }}): {{ d.traffic_mb_24h }} MB{{ '' if loop.last else '\n' }}{% endfor %}
               data:
                 channel: Lokal-Check
                 tag: lokal_check_kontakt

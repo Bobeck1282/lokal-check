@@ -29,7 +29,7 @@
             {% else %}
             | Gerät | Netz | Daten |
             |---|---|---:|
-            {% for d in geraete %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+            {% for d in geraete %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
             {% endfor %}
             {% endif %}
 - title: Gesperrt, versucht es
@@ -94,7 +94,7 @@
             {% else %}
             | Gerät | Netz | Integration |
             |---|---|---|
-            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.integration | default('–') }} |
+            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.integration | default('–') }} |
             {% endfor %}
             {% endif %}
 - title: Nicht gezählt
@@ -125,6 +125,6 @@
             {% else %}
             | Gerät | Netz | Daten |
             |---|---|---:|
-            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h ~ ' MB' if d.traffic_mb_24h is defined else '–' }} |
+            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h ~ ' MB' if d.traffic_mb_24h is defined else '–' }} |
             {% endfor %}
             {% endif %}

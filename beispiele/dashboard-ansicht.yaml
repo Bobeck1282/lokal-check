@@ -70,7 +70,7 @@ sections:
           {% else %}
           | Gerät | Netz | Daten |
           |---|---|---:|
-          {% for d in geraete %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% for d in geraete %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
           {% endfor %}
           {% endif %}
       - type: heading
