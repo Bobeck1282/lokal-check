@@ -1,7 +1,7 @@
 # Lokal-Check: Notizen für die Weiterarbeit
 
 Home-Assistant-Integration, die zeigt, wie lokal ein Smart Home läuft und welche
-Geräte Kontakt nach außen haben. Stand: 0.2.1, läuft auf Home Assistant 2026.12.
+Geräte Kontakt nach außen haben. Stand: 0.2.2, läuft auf Home Assistant 2026.12.
 
 ## Aufbau
 
@@ -19,6 +19,8 @@ Tests: `python -m unittest discover tests`
 - UniFi wird nur gelesen. Genutzt wird die offene Verbindung der vorhandenen
   UniFi-Integration (`entry.runtime_data.api`), kein eigener Login.
 - Verkehr eines gesperrten Geräts zählt nicht als Außenkontakt.
+- Das getestete Gateway zeigt blockierte Verbindungen nur rund 6 Stunden. Deshalb
+  merkt sich `FlowMemory` sie 24 Stunden, gespeichert im HA-Speicher.
 - Fehlende Daten ergeben "unbekannt", nie 0.
 - Nicht auswertbare Firewall-Regeln ergeben "unklar", es wird nicht geraten.
 - Gezählt werden Geräte, die Home Assistant kennt, oder die in einem eigenen VLAN

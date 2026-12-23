@@ -1,6 +1,7 @@
 """Tests der Netzwerkbewertung."""
 
 import importlib.util
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -182,6 +183,70 @@ class EvaluateTest(unittest.TestCase):
         self.assertIsNone(report.count(S.QUIET))
         self.assertIsNone(report.count(S.ACTIVE))
         self.assertIsNone(report.score)
+
+    def test_quiet_stays_open_until_a_full_day_was_seen(self):
+        report = self.evaluate(flows=[flow(PLUG["mac"], "8.8.8.8")], full_day=False)
+        self.assertEqual(report.count(S.TRYING), 1)
+        self.assertIsNone(report.count(S.QUIET))
+
+
+HOUR = 60 * 60 * 1000
+START = 1_800_000_000_000
+
+
+class FlowMemoryTest(unittest.TestCase):
+    def item(self, name, time, count=1, ip="8.8.8.8"):
+        return {**flow(PLUG["mac"], ip, count), "id": name, "time": time}
+
+    def total(self, memory):
+        found = n.collect_attempts(memory.flows.values())
+        return sum(attempts.count for attempts in found.values())
+
+    def test_attempt_survives_until_24_hours_are_over(self):
+        memory = n.FlowMemory()
+        memory.add([self.item("a", START)], START)
+        for hour in range(1, 24):
+            memory.add([], START + hour * HOUR)
+            self.assertEqual(self.total(memory), 1)
+        memory.add([], START + 24 * HOUR)
+        self.assertEqual(self.total(memory), 0)
+
+    def test_same_entry_counts_once_with_its_latest_count(self):
+        memory = n.FlowMemory()
+        memory.add([self.item("a", START, 2)], START)
+        memory.add([self.item("a", START, 5), self.item("b", START)], START + HOUR)
+        self.assertEqual(self.total(memory), 6)
+
+    def test_local_blocks_are_not_stored(self):
+        memory = n.FlowMemory()
+        memory.add([self.item("a", START, ip="10.0.2.1")], START)
+        self.assertEqual(memory.flows, {})
+
+    def test_full_day_needs_24_hours_without_gap(self):
+        memory = n.FlowMemory()
+        for hour in range(24):
+            memory.add([], START + hour * HOUR)
+            self.assertFalse(memory.full_day)
+        memory.add([], START + 24 * HOUR)
+        self.assertTrue(memory.full_day)
+        memory.add([], START + 28 * HOUR)
+        self.assertTrue(memory.full_day)
+        memory.add([], START + 34 * HOUR)
+        self.assertFalse(memory.full_day)
+
+    def test_truncated_answer_restarts_the_observation(self):
+        memory = n.FlowMemory()
+        for hour in range(25):
+            memory.add([], START + hour * HOUR)
+        memory.add([], START + 25 * HOUR, truncated=True)
+        self.assertFalse(memory.full_day)
+
+    def test_survives_saving_and_loading(self):
+        memory = n.FlowMemory()
+        memory.add([self.item("a", START)], START)
+        again = n.FlowMemory.from_dict(json.loads(json.dumps(memory.as_dict())))
+        self.assertEqual(again, memory)
+        self.assertEqual(n.FlowMemory.from_dict(None), n.FlowMemory())
 
 
 if __name__ == "__main__":

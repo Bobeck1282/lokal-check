@@ -120,6 +120,7 @@ def _describe_network(report: NetworkReport) -> dict[str, Any]:
         "has_attempts": report.has_attempts,
         "has_traffic": report.has_traffic,
         "truncated": report.truncated,
+        "full_day": report.full_day,
         "flows": report.flow_stats,
         "counted": {status.value: len(report.of(status)) for status in Status},
         "not_counted": len(report.other),

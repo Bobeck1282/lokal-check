@@ -15,6 +15,11 @@ from typing import Any
 
 type Raw = Mapping[str, Any]
 
+DAY_MS = 24 * 60 * 60 * 1000
+# Das getestete Gateway zeigt blockierte Verbindungen nur rund 6 Stunden lang.
+# Längere Pausen zwischen zwei Abfragen können deshalb Lücken hinterlassen.
+MAX_GAP_MS = 5 * 60 * 60 * 1000
+
 
 class Access(StrEnum):
     """Was die Firewall einem Gerät erlaubt."""
@@ -66,6 +71,7 @@ class NetworkReport:
     has_traffic: bool = True
     truncated: bool = False
     flow_stats: dict[str, int | None] = field(default_factory=dict)
+    full_day: bool = True
 
     def of(self, status: Status) -> list[DeviceResult]:
         """Gezählte Geräte mit diesem Status."""
@@ -80,8 +86,8 @@ class NetworkReport:
         """Anzahl, oder None, wenn die nötigen Daten fehlen."""
         if status in (Status.TRYING, Status.QUIET) and not self.has_attempts:
             return None
-        if status is Status.QUIET and self.truncated:
-            # Ein Versuch könnte in den fehlenden Einträgen stecken.
+        if status is Status.QUIET and (self.truncated or not self.full_day):
+            # Ein Versuch könnte in den fehlenden Einträgen oder Stunden stecken.
             return None
         if status in (Status.ACTIVE, Status.IDLE) and not self.has_traffic:
             return None
@@ -249,6 +255,86 @@ def _is_internet(value: Any) -> bool:
     return address.is_global and not address.is_multicast
 
 
+def _is_attempt(flow: Raw) -> bool:
+    """Blockierte Verbindung eines bekannten Geräts ins Internet?"""
+    return bool(
+        (flow.get("source") or {}).get("mac")
+        and flow.get("action") == "blocked"
+        and _is_internet((flow.get("destination") or {}).get("ip"))
+    )
+
+
+@dataclass(slots=True)
+class FlowMemory:
+    """Merkt sich Versuche 24 Stunden, weil das Gateway sie früher vergisst.
+
+    since ist der Beginn der lückenlosen Beobachtung, updated die letzte Abfrage.
+    """
+
+    flows: dict[str, dict[str, Any]] = field(default_factory=dict)
+    since: int | None = None
+    updated: int | None = None
+
+    @classmethod
+    def from_dict(cls, data: Raw | None) -> FlowMemory:
+        """Aus gespeicherten Daten wiederherstellen."""
+        data = data or {}
+        return cls(
+            dict(data.get("flows") or {}), data.get("since"), data.get("updated")
+        )
+
+    def as_dict(self) -> dict[str, Any]:
+        """Zum Speichern."""
+        return {"flows": self.flows, "since": self.since, "updated": self.updated}
+
+    def add(self, flows: Iterable[Raw], now: int, truncated: bool = False) -> None:
+        """Neue Antwort einsortieren und alles über 24 Stunden vergessen.
+
+        Derselbe Eintrag kommt in mehreren Antworten vor und zählt nur einmal.
+        """
+        if (
+            self.since is None
+            or self.updated is None
+            or truncated
+            or not 0 <= now - self.updated <= MAX_GAP_MS
+        ):
+            self.since = now
+        self.updated = now
+
+        for flow in flows:
+            if not _is_attempt(flow):
+                continue
+            source, destination = flow["source"], flow["destination"]
+            time = flow.get("time")
+            if not isinstance(time, int):
+                time = now
+            key = str(
+                flow.get("id")
+                or f"{source['mac']}|{destination['ip']}|{destination.get('port')}|{time}"
+            )
+            self.flows[key] = {
+                "time": min(time, now),
+                "action": "blocked",
+                "count": flow.get("count") or 1,
+                "source": {"mac": source["mac"]},
+                "destination": {
+                    name: destination.get(name) for name in ("ip", "port", "region")
+                },
+            }
+        self.flows = {
+            key: flow for key, flow in self.flows.items() if flow["time"] > now - DAY_MS
+        }
+
+    @property
+    def full_day(self) -> bool:
+        """Wurden die letzten 24 Stunden lückenlos beobachtet?"""
+        return (
+            self.since is not None
+            and self.updated is not None
+            and self.updated - self.since >= DAY_MS
+        )
+
+
 def collect_attempts(flows: Iterable[Raw]) -> dict[str, Attempts]:
     """Blockierte Verbindungen ins Internet je MAC-Adresse.
 
@@ -257,14 +343,10 @@ def collect_attempts(flows: Iterable[Raw]) -> dict[str, Attempts]:
     totals: Counter[str] = Counter()
     targets: dict[str, Counter[tuple[str, int | None, str | None]]] = {}
     for flow in flows:
-        source, destination = flow.get("source") or {}, flow.get("destination") or {}
-        mac = str(source.get("mac") or "").lower()
-        if (
-            not mac
-            or flow.get("action") != "blocked"
-            or not _is_internet(destination.get("ip"))
-        ):
+        if not _is_attempt(flow):
             continue
+        destination = flow["destination"]
+        mac = str(flow["source"]["mac"]).lower()
         count = flow.get("count") or 1
         totals[mac] += count
         key = (destination["ip"], destination.get("port"), destination.get("region"))
@@ -314,6 +396,7 @@ def evaluate(
     exclude: Collection[str] = (),
     truncated: bool = False,
     flow_stats: dict[str, int | None] | None = None,
+    full_day: bool = True,
 ) -> NetworkReport:
     """Alle Geräte bewerten.
 
@@ -363,5 +446,10 @@ def evaluate(
         )
     )
     return NetworkReport(
-        devices, flows is not None, usage is not None, truncated, flow_stats or {}
+        devices,
+        flows is not None,
+        usage is not None,
+        truncated,
+        flow_stats or {},
+        full_day,
     )

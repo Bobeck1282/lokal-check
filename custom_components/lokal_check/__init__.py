@@ -13,7 +13,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .const import DOMAIN, UNIFI_DOMAIN
 from .coordinator import LokalCheckConfigEntry, LokalCheckCoordinator, LokalCheckData
-from .network_coordinator import NetworkCoordinator
+from .network_coordinator import NetworkCoordinator, flow_store
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -55,3 +55,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: LokalCheckConfigEntry) -
 async def async_unload_entry(hass: HomeAssistant, entry: LokalCheckConfigEntry) -> bool:
     """Integration entladen."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: LokalCheckConfigEntry) -> None:
+    """Gemerkte Versuche löschen."""
+    await flow_store(hass, entry.entry_id).async_remove()

@@ -37,10 +37,15 @@ Attribut `devices`.
 | Netzwerk-Score | Anteil der gezählten Geräte ohne Außenkontakt |
 | Geräte mit Außenkontakt | Internet erlaubt und Verkehr vorhanden |
 | Gesperrte Geräte mit Versuchen | Firewall hat Verbindungen ins Internet blockiert |
-| Gesperrte Geräte ohne Versuche | Unbekannt, wenn die Sperrliste unvollständig ist |
+| Gesperrte Geräte ohne Versuche | Unbekannt, solange keine vollständigen 24 Stunden vorliegen |
 | Erlaubte Geräte ohne Verkehr | Dürften ins Internet, tun es aber nicht |
 | Geräte mit unklarem Zugang | Firewall-Regel nicht auswertbar |
 | Nicht gezählte Geräte | Gehen nicht in den Score ein |
+
+Manche Gateways zeigen blockierte Verbindungen nur wenige Stunden. Lokal-Check
+merkt sie sich deshalb selbst 24 Stunden, auch über einen Neustart. Nach der
+Einrichtung oder einer Pause von mehr als 5 Stunden ist „Gesperrte Geräte ohne
+Versuche“ einen Tag lang unbekannt.
 
 Gezählt werden Geräte, die Home Assistant kennt oder die in einem eigenen VLAN
 sind. Weitere Geräte nimmst du über **Konfigurieren** auf.

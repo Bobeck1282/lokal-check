@@ -12,6 +12,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -22,18 +23,23 @@ from .const import (
     NETWORK_UPDATE_INTERVAL,
     UNIFI_DOMAIN,
 )
-from .network import NetworkReport, evaluate
+from .network import DAY_MS, FlowMemory, NetworkReport, evaluate
 
 _LOGGER = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT = 15
-DAY_MS = 24 * 60 * 60 * 1000
 PAGE_SIZE = 100
 MAX_PAGES = 100
 FLOWS_TIMEOUT = 90
+STORAGE_VERSION = 1
 
 # Diese Integrationen verraten nicht, dass ein Gerät zum Smart Home gehört.
 _NOT_SMART_HOME = {UNIFI_DOMAIN, DOMAIN, "mobile_app"}
+
+
+def flow_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    """Speicher für die Versuche der letzten 24 Stunden."""
+    return Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}", private=True)
 
 
 @callback
@@ -65,6 +71,8 @@ class NetworkCoordinator(DataUpdateCoordinator[NetworkReport]):
             name=f"{DOMAIN}_network",
             update_interval=NETWORK_UPDATE_INTERVAL,
         )
+        self._store = flow_store(hass, entry.entry_id)
+        self._memory: FlowMemory | None = None
 
     async def _async_update_data(self) -> NetworkReport:
         entry = next(
@@ -97,6 +105,16 @@ class NetworkCoordinator(DataUpdateCoordinator[NetworkReport]):
         )
         usage = await self._optional(self._usage(api))
 
+        if self._memory is None:
+            self._memory = FlowMemory.from_dict(await self._store.async_load())
+        memory = self._memory
+        if flows is not None:
+            now = int(dt_util.utcnow().timestamp() * 1000)
+            memory.add(flows, now, truncated)
+            await self._store.async_save(memory.as_dict())
+            flows = list(memory.flows.values())
+            stats["remembered"] = len(flows)
+
         options = self.config_entry.options
         return evaluate(
             clients=clients,
@@ -110,6 +128,7 @@ class NetworkCoordinator(DataUpdateCoordinator[NetworkReport]):
             exclude=options.get(CONF_NET_EXCLUDE, []),
             truncated=truncated,
             flow_stats=stats,
+            full_day=memory.full_day,
         )
 
     async def _get(
@@ -136,7 +155,7 @@ class NetworkCoordinator(DataUpdateCoordinator[NetworkReport]):
     async def _flows(
         self, api: Any
     ) -> tuple[list[dict[str, Any]], bool, dict[str, int | None]]:
-        """Blockierte Verbindungen der letzten 24 Stunden."""
+        """Blockierte Verbindungen, soweit das Gateway sie noch kennt."""
         loop = asyncio.get_running_loop()
         deadline = loop.time() + FLOWS_TIMEOUT
         complete = False
