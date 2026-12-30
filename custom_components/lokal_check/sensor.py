@@ -249,6 +249,6 @@ class NetworkSensor(CoordinatorEntity[NetworkCoordinator], SensorEntity):
         result: dict[str, Any] = {
             "devices": [_describe_device(device) for device in devices_fn(report)]
         }
-        if self.entity_description.key == "net_trying" and report.truncated:
-            result["incomplete"] = True
+        if self.entity_description.key == "net_trying":
+            result["incomplete"] = bool(report.truncated)
         return result
