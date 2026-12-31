@@ -380,7 +380,8 @@ def collect_traffic(usage: Iterable[Raw]) -> dict[str, int]:
 def _name(client: Raw) -> str:
     if name := client.get("name") or client.get("hostname"):
         return str(name)
-    return f"{client.get('oui') or 'Unbekannt'} ({str(client['mac'])[-5:]})"
+    # Ohne Wörter, weil der Name nicht übersetzt wird.
+    return f"{client.get('oui') or 'MAC'} (…{str(client['mac'])[-5:]})"
 
 
 def evaluate(

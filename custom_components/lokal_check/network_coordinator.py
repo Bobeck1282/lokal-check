@@ -84,7 +84,9 @@ class NetworkCoordinator(DataUpdateCoordinator[NetworkReport]):
             None,
         )
         if entry is None:
-            raise UpdateFailed("UniFi ist nicht verbunden")
+            raise UpdateFailed(
+                translation_domain=DOMAIN, translation_key="unifi_not_connected"
+            )
         try:
             api = entry.runtime_data.api
             # Ohne diese vier Angaben ist keine Aussage möglich.
@@ -95,7 +97,9 @@ class NetworkCoordinator(DataUpdateCoordinator[NetworkReport]):
         except Exception as err:
             # Nur die Fehlerart nennen, der Text enthält die Adresse des Routers.
             raise UpdateFailed(
-                f"UniFi-Abfrage fehlgeschlagen: {type(err).__name__}"
+                translation_domain=DOMAIN,
+                translation_key="unifi_query_failed",
+                translation_placeholders={"error": type(err).__name__},
             ) from err
 
         flows, truncated, stats = await self._optional(self._flows(api)) or (
@@ -149,7 +153,7 @@ class NetworkCoordinator(DataUpdateCoordinator[NetworkReport]):
         try:
             return await query
         except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("UniFi-Zusatzdaten fehlen: %s", type(err).__name__)
+            _LOGGER.debug("Optional UniFi data missing: %s", type(err).__name__)
             return None
 
     async def _flows(

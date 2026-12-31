@@ -1,7 +1,7 @@
 # Lokal-Check: Notizen für die Weiterarbeit
 
 Home-Assistant-Integration, die zeigt, wie lokal ein Smart Home läuft und welche
-Geräte Kontakt nach außen haben. Stand: 0.2.2, läuft auf Home Assistant 2026.12.
+Geräte Kontakt nach außen haben. Stand: 0.3.0, läuft auf Home Assistant 2026.12.
 
 ## Aufbau
 
@@ -12,7 +12,12 @@ Geräte Kontakt nach außen haben. Stand: 0.2.2, läuft auf Home Assistant 2026.
   Hintergrund). Fällt UniFi aus, müssen die übrigen Sensoren weiterlaufen.
 - `diagnostics.py`: anonym, keine Adressen, Namen oder Zugangsdaten.
 
-Tests: `python -m unittest discover tests`
+Tests: `python -m unittest discover tests` (reine Logik) und `pytest tests_ha`
+(mit echtem Home Assistant, Linux/macOS). GitHub führt beide bei jedem Hochladen
+aus, dazu die Prüfungen des Marketplace und hassfest.
+
+`README.md` (englisch) und `README.de.md` sowie `examples/en` und `examples/de`
+immer gemeinsam ändern.
 
 ## Entscheidungen
 
@@ -27,19 +32,20 @@ Tests: `python -m unittest discover tests`
   sind, dazu die Auswahl in den Optionen.
 - Ziele erlaubter Verbindungen liefert das getestete Gateway nicht.
 
-## Offen vor einer Veröffentlichung
+## Veröffentlichung
 
-- [ ] Lizenz wählen und als `LICENSE` ablegen
-- [ ] GitHub-Repository, danach `documentation`, `issue_tracker` und `codeowners`
-      im Manifest eintragen
-- [ ] Aktuelle Anforderungen von Marketplace/HACS nachlesen und erfüllen
-- [ ] README auf Englisch, mit Bildern ohne echte Gerätenamen
-- [ ] Fest eingebaute deutsche Fehlertexte übersetzbar machen
-- [ ] Mit anderen UniFi-Gateways, einfacher Firewall ohne Zonen und ganz ohne
-      UniFi testen
-- [ ] Automatische Tests mit echtem Home Assistant (Einrichtung, Optionen)
-- [ ] Beispiele in `beispiele/` von festen Sensor- und Handynamen lösen
+- Version im Manifest erhöhen, dann ein GitHub-Release mit demselben Tag anlegen.
+  Ein Tag allein reicht dem Marketplace nicht.
+- Zuerst als Link anbieten. Aufnahme in den Katalog (`hacs/default`) erst nach
+  Rückmeldungen anderer Nutzer.
+
+## Offen
+
+- [ ] Mit anderen UniFi-Gateways, einfacher Firewall ohne Zonen und mehreren
+      UniFi-Einträgen testen
+- [ ] Kommt UniFi nach der Einrichtung dazu, muss Lokal-Check neu geladen werden
 - [ ] Meldung erkennt Geräte am Namen, Umbenennen löst eine Meldung aus
+- [ ] Kommentare im Code sind deutsch
 
 ## Regeln
 

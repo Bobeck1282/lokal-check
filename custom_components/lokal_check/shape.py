@@ -45,7 +45,7 @@ def _safe_key(key: object) -> str:
         and not _LOOKS_LIKE_ID.fullmatch(key)
     ):
         return key
-    return "<schluessel>"
+    return "<key>"
 
 
 def describe(values: Iterable[Any], field: str = "", depth: int = 0) -> dict[str, Any]:

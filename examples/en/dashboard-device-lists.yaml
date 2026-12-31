@@ -1,0 +1,130 @@
+# Subviews for dashboard-view.yaml: one device list per tile. Append the four
+# entries to "views:" in your dashboard. Change the sensor names and the path
+# /my-dashboard to match your Home Assistant.
+- title: With outside contact
+  path: lokal-check-contact
+  icon: mdi:cloud-upload-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /my-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: With outside contact
+          heading_style: title
+          icon: mdi:cloud-upload-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: These devices had outside contact in the last 24 hours.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.lokal_check_devices_with_outside_contact' %}
+            {% set devices = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}No network data yet.
+            {% elif not devices %}No counted device had outside contact.
+            {% else %}
+            | Device | Network | Data |
+            |---|---|---:|
+            {% for d in devices %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+            {% endfor %}
+            {% endif %}
+- title: Blocked, trying
+  path: lokal-check-attempts
+  icon: mdi:shield-alert-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /my-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Blocked, trying
+          heading_style: title
+          icon: mdi:shield-alert-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: These devices are blocked but tried to reach the internet in the last 24 hours.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.lokal_check_blocked_devices_with_attempts' %}
+            {% set devices = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}No network data yet.
+            {% elif not devices %}No blocked device tried.
+            {% else %}
+            | Device | Attempts | Top destination |
+            |---|---:|---|
+            {% for d in devices %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ z.ip }} ({{ z.country or '?' }}) |
+            {% endfor %}
+            {% if state_attr(e, 'incomplete') %}
+            The list is incomplete, there were more entries than fetched.
+            {% endif %}
+            {% endif %}
+- title: Blocked, quiet
+  path: lokal-check-quiet
+  icon: mdi:shield-check-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /my-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Blocked, quiet
+          heading_style: title
+          icon: mdi:shield-check-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: These devices are blocked and did not try in the last 24 hours.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.lokal_check_blocked_devices_without_attempts' %}
+            {% set devices = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}No network data yet.
+            {% elif not devices %}No device here right now.
+            {% else %}
+            | Device | Network | Integration |
+            |---|---|---|
+            {% for d in devices | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.integration | default('–') }} |
+            {% endfor %}
+            {% endif %}
+- title: Not counted
+  path: lokal-check-not-counted
+  icon: mdi:cellphone-link
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /my-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Not counted
+          heading_style: title
+          icon: mdi:cellphone-link
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: Lokal-Check does not treat these devices as part of the smart home. They do not change the score.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.lokal_check_devices_not_counted' %}
+            {% set devices = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}No network data yet.
+            {% elif not devices %}No device here right now.
+            {% else %}
+            | Device | Network | Data |
+            |---|---|---:|
+            {% for d in devices | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h ~ ' MB' if d.traffic_mb_24h is defined else '–' }} |
+            {% endfor %}
+            {% endif %}

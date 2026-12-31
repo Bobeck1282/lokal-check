@@ -1,13 +1,13 @@
 # Unterseiten zu dashboard-ansicht.yaml: je Kachel eine Geräteliste.
 # Die vier Einträge im Dashboard unter "views:" anhängen. Der Pfad
-# /dashboard-verbrauch gehört zum eigenen Dashboard und muss angepasst werden.
+# /mein-dashboard gehört zum eigenen Dashboard und muss angepasst werden.
 - title: Mit Außenkontakt
   path: lokal-check-kontakt
   icon: mdi:cloud-upload-outline
   type: sections
   max_columns: 1
   subview: true
-  back_path: /dashboard-verbrauch/lokal-check
+  back_path: /mein-dashboard/lokal-check
   sections:
     - type: grid
       cards:
@@ -22,7 +22,7 @@
         - type: markdown
           grid_options: { columns: full }
           content: |
-            {% set e = 'sensor.buro_lokal_check_gerate_mit_aussenkontakt' %}
+            {% set e = 'sensor.lokal_check_gerate_mit_aussenkontakt' %}
             {% set geraete = state_attr(e, 'devices') or [] %}
             {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
             {% elif not geraete %}Kein gezähltes Gerät hatte Kontakt nach außen.
@@ -38,7 +38,7 @@
   type: sections
   max_columns: 1
   subview: true
-  back_path: /dashboard-verbrauch/lokal-check
+  back_path: /mein-dashboard/lokal-check
   sections:
     - type: grid
       cards:
@@ -53,7 +53,7 @@
         - type: markdown
           grid_options: { columns: full }
           content: |
-            {% set e = 'sensor.buro_lokal_check_gesperrte_gerate_mit_versuchen' %}
+            {% set e = 'sensor.lokal_check_gesperrte_gerate_mit_versuchen' %}
             {% set geraete = state_attr(e, 'devices') or [] %}
             {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
             {% elif not geraete %}Kein gesperrtes Gerät hat es versucht.
@@ -72,7 +72,7 @@
   type: sections
   max_columns: 1
   subview: true
-  back_path: /dashboard-verbrauch/lokal-check
+  back_path: /mein-dashboard/lokal-check
   sections:
     - type: grid
       cards:
@@ -87,7 +87,7 @@
         - type: markdown
           grid_options: { columns: full }
           content: |
-            {% set e = 'sensor.buro_lokal_check_gesperrte_gerate_ohne_versuche' %}
+            {% set e = 'sensor.lokal_check_gesperrte_gerate_ohne_versuche' %}
             {% set geraete = state_attr(e, 'devices') or [] %}
             {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
             {% elif not geraete %}Zurzeit ist hier kein Gerät.
@@ -103,7 +103,7 @@
   type: sections
   max_columns: 1
   subview: true
-  back_path: /dashboard-verbrauch/lokal-check
+  back_path: /mein-dashboard/lokal-check
   sections:
     - type: grid
       cards:
@@ -118,7 +118,7 @@
         - type: markdown
           grid_options: { columns: full }
           content: |
-            {% set e = 'sensor.buro_lokal_check_nicht_gezahlte_gerate' %}
+            {% set e = 'sensor.lokal_check_nicht_gezahlte_gerate' %}
             {% set geraete = state_attr(e, 'devices') or [] %}
             {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
             {% elif not geraete %}Zurzeit ist hier kein Gerät.

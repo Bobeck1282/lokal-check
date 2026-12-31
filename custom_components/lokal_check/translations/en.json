@@ -46,5 +46,9 @@
       "net_unclear": { "name": "Devices with unclear access", "unit_of_measurement": "devices" },
       "net_other": { "name": "Devices not counted", "unit_of_measurement": "devices" }
     }
+  },
+  "exceptions": {
+    "unifi_not_connected": { "message": "UniFi is not connected." },
+    "unifi_query_failed": { "message": "UniFi query failed: {error}" }
   }
 }

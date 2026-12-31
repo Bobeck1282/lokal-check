@@ -1,0 +1,110 @@
+# "Lokal-Check" dashboard view. Change the sensor names and the path
+# /my-dashboard to match your Home Assistant.
+title: Lokal-Check
+path: lokal-check
+icon: mdi:home-lock
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: How local am I?
+        heading_style: title
+        icon: mdi:home-lock
+      - type: gauge
+        entity: sensor.lokal_check_local_score
+        name: Integrations
+        severity: { green: 80, yellow: 50, red: 0 }
+        grid_options: { columns: 4 }
+      - type: gauge
+        entity: sensor.lokal_check_device_score
+        name: Devices
+        severity: { green: 80, yellow: 50, red: 0 }
+        grid_options: { columns: 4 }
+      - type: gauge
+        entity: sensor.lokal_check_network_score
+        name: Network
+        severity: { green: 80, yellow: 50, red: 0 }
+        grid_options: { columns: 4 }
+      - type: tile
+        entity: sensor.lokal_check_devices_with_outside_contact
+        name: With outside contact
+        color: orange
+        tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-contact }
+        icon_tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-contact }
+        grid_options: { columns: 6 }
+      - type: tile
+        entity: sensor.lokal_check_blocked_devices_with_attempts
+        name: Blocked, trying
+        color: red
+        tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-attempts }
+        icon_tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-attempts }
+        grid_options: { columns: 6 }
+      - type: tile
+        entity: sensor.lokal_check_blocked_devices_without_attempts
+        name: Blocked, quiet
+        color: green
+        tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-quiet }
+        icon_tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-quiet }
+        grid_options: { columns: 6 }
+      - type: tile
+        entity: sensor.lokal_check_devices_not_counted
+        name: Not counted
+        color: grey
+        tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-not-counted }
+        icon_tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-not-counted }
+        grid_options: { columns: 6 }
+  - type: grid
+    cards:
+      - type: heading
+        heading: Outside contact (24 hours)
+        heading_style: title
+        icon: mdi:cloud-upload-outline
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {% set e = 'sensor.lokal_check_devices_with_outside_contact' %}
+          {% set devices = state_attr(e, 'devices') or [] %}
+          {% if not is_number(states(e)) %}No network data yet.
+          {% elif not devices %}No counted device had outside contact.
+          {% else %}
+          | Device | Network | Data |
+          |---|---|---:|
+          {% for d in devices %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% endfor %}
+          {% endif %}
+      - type: heading
+        heading: Blocked attempts (24 hours)
+        heading_style: title
+        icon: mdi:shield-alert-outline
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {% set e = 'sensor.lokal_check_blocked_devices_with_attempts' %}
+          {% set devices = state_attr(e, 'devices') or [] %}
+          {% if not is_number(states(e)) %}No network data yet.
+          {% elif not devices %}No blocked device tried.
+          {% else %}
+          | Device | Attempts | Top destination |
+          |---|---:|---|
+          {% for d in devices %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ z.ip }} ({{ z.country or '?' }}) |
+          {% endfor %}
+          {% if state_attr(e, 'incomplete') %}
+          The list is incomplete, there were more entries than fetched.
+          {% endif %}
+          {% endif %}
+  - type: grid
+    cards:
+      - type: heading
+        heading: Needs the cloud
+        heading_style: title
+        icon: mdi:cloud-outline
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {% for i in state_attr('sensor.lokal_check_cloud_integrations', 'integrations') or [] %}
+          - **{{ i.name }}**{% if i.devices %} ({{ i.devices }} {{ 'device' if i.devices == 1 else 'devices' }}){% endif %}: {{ i.reason }}
+          {% else %}
+          No integration needs the cloud.
+          {% endfor %}

@@ -89,7 +89,7 @@ async def async_collect(hass: HomeAssistant) -> list[IntegrationInfo]:
                 )
             )
         else:
-            _LOGGER.debug("Manifest von %s nicht lesbar: %s", domain, integration)
+            _LOGGER.debug("Cannot read manifest of %s: %s", domain, integration)
             infos.append(IntegrationInfo(domain, domain, None, "hub", devices[domain]))
     return infos
 

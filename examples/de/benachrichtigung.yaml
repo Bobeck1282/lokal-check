@@ -1,14 +1,15 @@
+# Sensornamen, Handy und den Pfad /mein-dashboard anpassen.
 alias: "Lokal-Check: Neuen Außenkontakt melden"
 description: >-
-  Meldet ans Pixel 8 Pro, wenn ein Gerät neu Kontakt nach außen hat oder ein
+  Meldet ans Handy, wenn ein Gerät neu Kontakt nach außen hat oder ein
   gesperrtes Gerät es neu versucht. Verglichen wird mit der vorigen Abfrage.
 triggers:
   - trigger: state
-    entity_id: sensor.buro_lokal_check_gerate_mit_aussenkontakt
+    entity_id: sensor.lokal_check_gerate_mit_aussenkontakt
     attribute: devices
     id: kontakt
   - trigger: state
-    entity_id: sensor.buro_lokal_check_gesperrte_gerate_mit_versuchen
+    entity_id: sensor.lokal_check_gesperrte_gerate_mit_versuchen
     attribute: devices
     id: versuch
 conditions:
@@ -31,7 +32,7 @@ actions:
           - condition: trigger
             id: kontakt
         sequence:
-          - action: notify.mobile_app_pixel_8_pro
+          - action: notify.mobile_app_dein_handy
             data:
               title: "🌐 Neuer Kontakt nach außen"
               message: >-
@@ -39,13 +40,13 @@ actions:
               data:
                 channel: Lokal-Check
                 tag: lokal_check_kontakt
-                clickAction: /dashboard-verbrauch/lokal-check
+                clickAction: /mein-dashboard/lokal-check
       - alias: Gesperrtes Gerät versucht es neu
         conditions:
           - condition: trigger
             id: versuch
         sequence:
-          - action: notify.mobile_app_pixel_8_pro
+          - action: notify.mobile_app_dein_handy
             data:
               title: "🛡️ Gesperrtes Gerät will ins Internet"
               message: >-
@@ -53,6 +54,6 @@ actions:
               data:
                 channel: Lokal-Check
                 tag: lokal_check_versuch
-                clickAction: /dashboard-verbrauch/lokal-check
+                clickAction: /mein-dashboard/lokal-check
 mode: queued
 max: 5

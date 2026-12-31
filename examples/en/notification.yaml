@@ -1,0 +1,59 @@
+# Change the sensor names, the phone and the path /my-dashboard.
+alias: "Lokal-Check: Report new outside contact"
+description: >-
+  Notifies your phone when a device newly has outside contact or a blocked
+  device newly tries. Compares with the previous query.
+triggers:
+  - trigger: state
+    entity_id: sensor.lokal_check_devices_with_outside_contact
+    attribute: devices
+    id: contact
+  - trigger: state
+    entity_id: sensor.lokal_check_blocked_devices_with_attempts
+    attribute: devices
+    id: attempt
+conditions:
+  - condition: template
+    note: After a restart or outage there is nothing to compare with.
+    value_template: >-
+      {{ trigger.platform == 'state'
+         and trigger.from_state is not none and trigger.to_state is not none
+         and is_number(trigger.from_state.state)
+         and is_number(trigger.to_state.state) }}
+actions:
+  - variables:
+      old: "{{ trigger.from_state.attributes.devices | map(attribute='name') | list }}"
+      new: "{{ trigger.to_state.attributes.devices | rejectattr('name', 'in', old) | list }}"
+  - condition: template
+    value_template: "{{ new | count > 0 }}"
+  - choose:
+      - alias: New outside contact
+        conditions:
+          - condition: trigger
+            id: contact
+        sequence:
+          - action: notify.mobile_app_your_phone
+            data:
+              title: "🌐 New outside contact"
+              message: >-
+                {% for d in new %}{{ d.name }} ({{ d.network }}): {{ d.traffic_mb_24h }} MB{{ '' if loop.last else '\n' }}{% endfor %}
+              data:
+                channel: Lokal-Check
+                tag: lokal_check_contact
+                clickAction: /my-dashboard/lokal-check
+      - alias: Blocked device newly trying
+        conditions:
+          - condition: trigger
+            id: attempt
+        sequence:
+          - action: notify.mobile_app_your_phone
+            data:
+              title: "🛡️ Blocked device wants internet access"
+              message: >-
+                {% for d in new %}{{ d.name }}: {{ d.attempts_24h }} attempts, destination {{ d.top_destinations[0].ip }} ({{ d.top_destinations[0].country or '?' }}){{ '' if loop.last else '\n' }}{% endfor %}
+              data:
+                channel: Lokal-Check
+                tag: lokal_check_attempt
+                clickAction: /my-dashboard/lokal-check
+mode: queued
+max: 5

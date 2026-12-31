@@ -2,11 +2,13 @@
   "domain": "lokal_check",
   "name": "Lokal-Check",
   "after_dependencies": ["unifi"],
-  "codeowners": [],
+  "codeowners": ["@Bobeck1282"],
   "config_flow": true,
+  "documentation": "https://github.com/Bobeck1282/lokal-check",
   "integration_type": "service",
   "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Bobeck1282/lokal-check/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.2.2"
+  "version": "0.3.0"
 }

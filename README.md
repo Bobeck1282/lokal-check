@@ -1,96 +1,143 @@
 # Lokal-Check
 
-Zeigt, welche Integrationen in Home Assistant lokal arbeiten und welche einen
-Internetdienst brauchen. Mit UniFi zeigt sie auch, welche Geräte ins Internet
-dürfen und es nutzen. Sie liest nur und sendet nichts nach außen.
+[Deutsch](README.de.md)
 
-Benötigt Home Assistant 2026.12 oder neuer.
+Shows which Home Assistant integrations work locally and which need an internet
+service. With UniFi it also shows which devices may reach the internet and which
+ones do. It only reads and sends nothing to the outside.
+
+"Lokal" is German for "local". The integration is available in English and German.
+
+Requires Home Assistant 2026.12 or newer.
 
 ## Installation
 
-1. Den Ordner `custom_components/lokal_check` nach `/config/custom_components/`
-   kopieren, zum Beispiel über die Samba-Freigabe `config`.
-2. Home Assistant neu starten.
-3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Lokal-Check**.
+Through the Marketplace:
 
-## Sensoren
+1. Add `https://github.com/Bobeck1282/lokal-check` from its link in the
+   Marketplace and install it. In older HACS versions, use
+   **Custom repositories**, type Integration.
+2. Restart Home Assistant if it asks you to.
+3. **Settings → Devices & services → Add integration → Lokal-Check**.
 
-| Sensor | Bedeutung |
+By hand: copy the folder `custom_components/lokal_check` to
+`/config/custom_components/`, restart, then continue with step 3.
+
+If you add UniFi later, reload Lokal-Check once.
+
+## Sensors
+
+| Sensor | Meaning |
 |---|---|
-| Lokal-Score | Anteil lokaler Integrationen in Prozent |
-| Geräte-Score | Anteil der Geräte, die lokal angebunden sind |
-| Lokale Integrationen | Anzahl, Liste im Attribut `integrations` |
-| Cloud-Integrationen | Anzahl, Liste im Attribut `integrations` |
-| Zu prüfen | Nicht eindeutig, zählt in keinem Score mit |
+| Local score | Share of local integrations in percent |
+| Device score | Share of devices that are connected locally |
+| Local integrations | Number, list in the `integrations` attribute |
+| Cloud integrations | Number, list in the `integrations` attribute |
+| To check | Not clear, does not count in any score |
 
-Die Listen enthalten Name, Geräteanzahl und Begründung. Aktualisiert wird
-stündlich und sobald sich eine Integration ändert.
+The lists contain the name, the number of devices and the reason. They update
+every hour and whenever an integration changes.
 
-## Netzwerk-Sensoren (nur mit UniFi)
+## Network sensors (UniFi only)
 
-Genutzt wird die Verbindung der eingerichteten UniFi-Integration. Alle Werte
-gelten für 24 Stunden und werden alle 30 Minuten erneuert. Die Geräte stehen im
-Attribut `devices`.
+These use the connection of your existing UniFi integration. All values cover
+24 hours and update every 30 minutes. The devices are in the `devices` attribute.
 
-| Sensor | Bedeutung |
+| Sensor | Meaning |
 |---|---|
-| Netzwerk-Score | Anteil der gezählten Geräte ohne Außenkontakt |
-| Geräte mit Außenkontakt | Internet erlaubt und Verkehr vorhanden |
-| Gesperrte Geräte mit Versuchen | Firewall hat Verbindungen ins Internet blockiert |
-| Gesperrte Geräte ohne Versuche | Unbekannt, solange keine vollständigen 24 Stunden vorliegen |
-| Erlaubte Geräte ohne Verkehr | Dürften ins Internet, tun es aber nicht |
-| Geräte mit unklarem Zugang | Firewall-Regel nicht auswertbar |
-| Nicht gezählte Geräte | Gehen nicht in den Score ein |
+| Network score | Share of counted devices without outside contact |
+| Devices with outside contact | Internet allowed and traffic seen |
+| Blocked devices with attempts | The firewall blocked connections to the internet |
+| Blocked devices without attempts | Unknown until a full 24 hours have been observed |
+| Allowed devices without traffic | May use the internet but do not |
+| Devices with unclear access | A firewall rule could not be evaluated |
+| Devices not counted | Not part of the score |
 
-Manche Gateways zeigen blockierte Verbindungen nur wenige Stunden. Lokal-Check
-merkt sie sich deshalb selbst 24 Stunden, auch über einen Neustart. Nach der
-Einrichtung oder einer Pause von mehr als 5 Stunden ist „Gesperrte Geräte ohne
-Versuche“ einen Tag lang unbekannt.
+Some gateways show blocked connections for a few hours only. Lokal-Check
+therefore remembers them for 24 hours itself, even across a restart. After setup,
+or after a gap of more than 5 hours, "Blocked devices without attempts" is
+unknown for one day.
 
-Gezählt werden Geräte, die Home Assistant kennt oder die in einem eigenen VLAN
-sind. Weitere Geräte nimmst du über **Konfigurieren** auf.
+Devices count if Home Assistant knows them or if they are in a separate VLAN. Add
+more devices through **Configure**.
 
-## So wird bewertet
+So far this has been tested with a single gateway, a UniFi Cloud Gateway Ultra
+with the zone-based firewall. Other gateways and the older firewall without zones
+are untested. If the query fails, the other sensors keep working.
 
-- Grundlage ist die `iot_class` im Manifest jeder Integration.
-- Helfer und interne Funktionen (Template, Supervisor, Sonne ...) zählen nicht.
-- Cloud-Funktionen von Home Assistant selbst, Google Cast, die Handy-App und
-  KI-Anbindungen landen unter „Zu prüfen“.
-- Deaktivierte und ignorierte Integrationen zählen nicht.
-- Geräte, die nur der Router kennt (Handys, Konsolen ...), zählen nicht im
-  Geräte-Score.
+## How the rating works
 
-Falsche Einstufungen korrigierst du über **Konfigurieren** bei der Integration.
+- It is based on the `iot_class` in each integration's manifest.
+- Helpers and internal features (template, Supervisor, sun ...) do not count.
+- Cloud features of Home Assistant itself, Google Cast, the mobile app and AI
+  connections are listed under "To check".
+- Disabled and ignored integrations do not count.
+- Devices that only the router knows (phones, consoles ...) do not count in the
+  device score.
 
-## Grenzen
+You can correct wrong ratings through **Configure** on the integration.
 
-- Der Lokal-Score bewertet nur die Integration. Ein lokal eingebundenes Gerät
-  kann trotzdem seinen Hersteller kontaktieren. Das zeigen die Netzwerk-Sensoren.
-- Ziele erlaubter Verbindungen liefert UniFi nicht, nur die Datenmenge.
-- „Gesperrt“ lässt einzelne Ausnahmen wie Zeitserver zu (`allowed_exceptions`).
-- Die UniFi-Abfragen sind teils inoffiziell und können nach einem Update ausfallen.
-- Nur über YAML eingerichtete Integrationen werden nicht erfasst.
-- Ein Gerät, das über zwei Integrationen eingebunden ist, zählt im Geräte-Score
-  zweimal.
+## Limits
 
-## Karte fürs Dashboard
+- The local score only rates the integration. A device that is connected locally
+  can still contact its manufacturer. The network sensors show that.
+- UniFi does not provide destinations of allowed connections, only the amount of
+  data.
+- "Blocked" still allows single exceptions such as time servers
+  (`allowed_exceptions`).
+- Some of the UniFi queries are unofficial and may stop working after an update.
+- Integrations that are set up only through YAML are not covered.
+- A device connected through two integrations counts twice in the device score.
 
-Markdown-Karte. Den Namen des Sensors bei Bedarf anpassen:
+## Privacy
+
+- Lokal-Check sends nothing to the outside and changes nothing in UniFi.
+- It stores blocked attempts in Home Assistant for 24 hours, with MAC address and
+  destination. Removing the integration deletes them.
+- The sensor lists contain device names and destination addresses. Redact them
+  before you share screenshots.
+- The diagnostics file only contains field names and counts, no addresses, names
+  or credentials.
+
+## Dashboard and notification
+
+Templates are in [examples/en](examples/en): a dashboard view, matching device
+lists, and an automation that reports new outside contact to your phone. You need
+to change the sensor names, phone and path.
+
+Simple Markdown card:
 
 ```yaml
 type: markdown
-title: Braucht die Cloud
+title: Needs the cloud
 content: >
-  {% for i in state_attr('sensor.buro_lokal_check_cloud_integrationen',
+  {% for i in state_attr('sensor.lokal_check_cloud_integrations',
   'integrations') or [] %}
 
-  - **{{ i.name }}** ({{ i.devices }} Geräte): {{ i.reason }}
+  - **{{ i.name }}** ({{ i.devices }} devices): {{ i.reason }}
 
   {% endfor %}
 ```
+
+## Reporting problems
+
+Please open an [issue](https://github.com/Bobeck1282/lokal-check/issues), ideally
+with the diagnostics file: **Settings → Devices & services → Lokal-Check → ⋮ →
+Download diagnostics**.
 
 ## Tests
 
 ```
 python -m unittest discover tests
 ```
+
+Tests with a real Home Assistant (Linux and macOS only):
+
+```
+pip install -r requirements_test.txt
+pytest tests_ha
+```
+
+## License
+
+[MIT](LICENSE). Not an official project of Home Assistant or Ubiquiti.
