@@ -6,6 +6,10 @@ Zeigt, welche Integrationen in Home Assistant lokal arbeiten und welche einen
 Internetdienst brauchen. Mit UniFi zeigt sie auch, welche Geräte ins Internet
 dürfen und es nutzen. Sie liest nur und sendet nichts nach außen.
 
+![Dashboard mit Scores, Geräten mit Außenkontakt, blockierten Versuchen und Cloud-Integrationen](https://raw.githubusercontent.com/Bobeck1282/lokal-check/main/docs/images/dashboard-de.png)
+
+*Darstellung der [Dashboard-Vorlage](examples/de) mit erfundenen Geräten und Werten.*
+
 Benötigt Home Assistant 2026.12 oder neuer.
 
 ## Installation

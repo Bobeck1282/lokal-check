@@ -8,6 +8,10 @@ ones do. It only reads and sends nothing to the outside.
 
 "Lokal" is German for "local". The integration is available in English and German.
 
+![Dashboard with scores, devices with outside contact, blocked attempts and cloud integrations](https://raw.githubusercontent.com/Bobeck1282/lokal-check/main/docs/images/dashboard-en.png)
+
+*Illustration of the [dashboard template](examples/en) with made-up devices and values.*
+
 Requires Home Assistant 2026.12 or newer.
 
 ## Installation
