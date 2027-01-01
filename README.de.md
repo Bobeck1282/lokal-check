@@ -44,7 +44,8 @@ stündlich und sobald sich eine Integration ändert.
 
 Genutzt wird die Verbindung der eingerichteten UniFi-Integration. Alle Werte
 gelten für 24 Stunden und werden alle 30 Minuten erneuert. Die Geräte stehen im
-Attribut `devices`.
+Attribut `devices`, bei blockierten Versuchen mit Anzahl, häufigsten Zielen und dem
+Zeitpunkt des letzten Versuchs (`last_attempt`).
 
 | Sensor | Bedeutung |
 |---|---|
@@ -62,7 +63,9 @@ Einrichtung oder einer Pause von mehr als 5 Stunden ist „Gesperrte Geräte ohn
 Versuche“ einen Tag lang unbekannt.
 
 Gezählt werden Geräte, die Home Assistant kennt oder die in einem eigenen VLAN
-sind. Weitere Geräte nimmst du über **Konfigurieren** auf.
+sind. Weitere Geräte nimmst du über **Konfigurieren** auf. Dort schließt du auch
+Geräte aus, die nicht zum Smart Home gehören, zum Beispiel PCs, Handys oder ein
+NAS. Sie stehen dann unter „Nicht gezählte Geräte“.
 
 Bisher mit einem einzigen Gateway getestet, einem UniFi Cloud Gateway Ultra mit
 zonenbasierter Firewall. Andere Gateways und die ältere Firewall ohne Zonen sind

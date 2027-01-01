@@ -1,7 +1,7 @@
 # Lokal-Check: Notizen für die Weiterarbeit
 
 Home-Assistant-Integration, die zeigt, wie lokal ein Smart Home läuft und welche
-Geräte Kontakt nach außen haben. Stand: 0.3.0, läuft auf Home Assistant 2026.12.
+Geräte Kontakt nach außen haben. Stand: 0.4.0, läuft auf Home Assistant 2026.12.
 
 ## Aufbau
 

@@ -29,8 +29,8 @@
             {% else %}
             | Device | Network | Data |
             |---|---|---:|
-            {% for d in devices %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
-            {% endfor %}
+            {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+            {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | | **{{ devices | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
             {% endif %}
 - title: Blocked, trying
   path: lokal-check-attempts
@@ -58,10 +58,10 @@
             {% if not is_number(states(e)) %}No network data yet.
             {% elif not devices %}No blocked device tried.
             {% else %}
-            | Device | Attempts | Top destination |
-            |---|---:|---|
-            {% for d in devices %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ z.ip }} ({{ z.country or '?' }}) |
-            {% endfor %}
+            | Device | Attempts | Last | Top destination |
+            |---|---:|---|---|
+            {% for d in devices %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ (d.last_attempt | as_datetime | as_local).strftime('%b %d, %H:%M') if d.last_attempt is defined else '–' }} | {{ z.ip }} ({{ z.country or '?' }}) |
+            {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | **{{ devices | sum(attribute='attempts_24h') }}** | | |
             {% if state_attr(e, 'incomplete') %}
             The list is incomplete, there were more entries than fetched.
             {% endif %}
@@ -126,5 +126,5 @@
             | Device | Network | Data |
             |---|---|---:|
             {% for d in devices | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h ~ ' MB' if d.traffic_mb_24h is defined else '–' }} |
-            {% endfor %}
+            {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | | **{{ devices | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
             {% endif %}

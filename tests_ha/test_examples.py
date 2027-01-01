@@ -24,8 +24,11 @@ def contents(node):
             yield from contents(item)
 
 
-@pytest.mark.parametrize(("language", "word"), [("en", "attempts"), ("de", "Versuche")])
-async def test_examples(hass, unifi, language, word):  # noqa: F811
+@pytest.mark.parametrize(
+    ("language", "word", "one"),
+    [("en", "attempts", "1 device"), ("de", "Versuche", "1 Gerät")],
+)
+async def test_examples(hass, unifi, language, word, one):  # noqa: F811
     hass.config.language = language
     await setup(hass)
     files = sorted((EXAMPLES / language).glob("*.yaml"))
@@ -39,8 +42,17 @@ async def test_examples(hass, unifi, language, word):  # noqa: F811
         for content in contents(yaml.safe_load(text)):
             Template(content, hass).async_render(parse_result=False, strict=True)
     lists = next(f for f in files if "device-lists" in f.name or "geraetelisten" in f.name)
-    rendered = [
-        Template(c, hass).async_render(parse_result=False)
-        for c in contents(yaml.safe_load(lists.read_text("utf-8")))
-    ]
-    assert any("| Plug | 3 | 8.8.8.8 (US) |" in text for text in rendered)
+    view = next(f for f in files if "view" in f.name or "ansicht" in f.name)
+    in_lists, in_view = (
+        "\n".join(
+            Template(c, hass).async_render(parse_result=False)
+            for c in contents(yaml.safe_load(file.read_text("utf-8")))
+        )
+        for file in (lists, view)
+    )
+    assert re.search(r"\| Plug \| 3 \| [^|]*\d\d:\d\d \| 8\.8\.8\.8 \(US\) \|", in_lists)
+    assert "| Plug | 3 | 8.8.8.8 (US) |" in in_view
+    for text in (in_lists, in_view):
+        # Die Summe muss direkt unter der letzten Zeile stehen, sonst bricht die Tabelle.
+        assert f"| Acme (…00:03) | Main | 5.25 MB |\n| **{one}** | | **5.25 MB** |" in text
+        assert re.search(rf"\(US\) \|\n\| \*\*{one}\*\* \| \*\*3\*\* \|", text)

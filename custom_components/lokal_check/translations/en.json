@@ -23,7 +23,8 @@
           "net_exclude": "Network: do not count these devices"
         },
         "data_description": {
-          "net_include": "Devices that Home Assistant knows or that are in a separate VLAN count automatically."
+          "net_include": "Devices that Home Assistant knows or that are in a separate VLAN count automatically.",
+          "net_exclude": "For example computers, phones or a NAS. They are then listed under \"Devices not counted\" and do not change the network score."
         }
       }
     },

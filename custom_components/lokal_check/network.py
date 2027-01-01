@@ -45,6 +45,7 @@ class Attempts:
 
     count: int
     destinations: list[dict[str, Any]]
+    last: int | None = None  # Zeitpunkt in Millisekunden
 
 
 @dataclass(frozen=True, slots=True)
@@ -342,6 +343,7 @@ def collect_attempts(flows: Iterable[Raw]) -> dict[str, Attempts]:
     """
     totals: Counter[str] = Counter()
     targets: dict[str, Counter[tuple[str, int | None, str | None]]] = {}
+    last: dict[str, int] = {}
     for flow in flows:
         if not _is_attempt(flow):
             continue
@@ -349,6 +351,8 @@ def collect_attempts(flows: Iterable[Raw]) -> dict[str, Attempts]:
         mac = str(flow["source"]["mac"]).lower()
         count = flow.get("count") or 1
         totals[mac] += count
+        if isinstance(time := flow.get("time"), int):
+            last[mac] = max(time, last.get(mac, time))
         key = (destination["ip"], destination.get("port"), destination.get("region"))
         targets.setdefault(mac, Counter())[key] += count
     return {
@@ -358,6 +362,7 @@ def collect_attempts(flows: Iterable[Raw]) -> dict[str, Attempts]:
                 {"ip": ip, "port": port, "country": region, "count": count}
                 for (ip, port, region), count in targets[mac].most_common(3)
             ],
+            last.get(mac),
         )
         for mac, total in totals.items()
     }

@@ -61,6 +61,9 @@ sections:
         heading: Kontakt nach außen (24 Stunden)
         heading_style: title
         icon: mdi:cloud-upload-outline
+      - type: heading
+        heading: Smart-Home-Geräte
+        heading_style: subtitle
       - type: markdown
         grid_options: { columns: full }
         content: |
@@ -71,8 +74,25 @@ sections:
           {% else %}
           | Gerät | Netz | Daten |
           |---|---|---:|
-          {% for d in geraete %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
-          {% endfor %}
+          {% for d in geraete | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | | **{{ geraete | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
+          {% endif %}
+      - type: heading
+        heading: Weitere Geräte (nicht gezählt)
+        heading_style: subtitle
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {% set e = 'sensor.lokal_check_nicht_gezahlte_gerate' %}
+          {% set geraete = state_attr(e, 'devices') or [] %}
+          {% set geraete = geraete | selectattr('traffic_mb_24h', 'defined') | list %}
+          {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
+          {% elif not geraete %}Kein weiteres Gerät hatte Kontakt nach außen.
+          {% else %}
+          | Gerät | Netz | Daten |
+          |---|---|---:|
+          {% for d in geraete | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | | **{{ geraete | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
           {% endif %}
       - type: heading
         heading: Blockierte Versuche (24 Stunden)
@@ -89,7 +109,7 @@ sections:
           | Gerät | Versuche | Häufigstes Ziel |
           |---|---:|---|
           {% for d in geraete %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ z.ip }} ({{ z.country or '?' }}) |
-          {% endfor %}
+          {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | **{{ geraete | sum(attribute='attempts_24h') }}** | |
           {% if state_attr(e, 'incomplete') %}
           Die Liste ist unvollständig, es gab mehr Einträge als abgerufen.
           {% endif %}

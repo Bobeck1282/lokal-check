@@ -211,6 +211,17 @@ class FlowMemoryTest(unittest.TestCase):
         memory.add([], START + 24 * HOUR)
         self.assertEqual(self.total(memory), 0)
 
+    def test_last_attempt_is_the_newest_entry(self):
+        memory = n.FlowMemory()
+        items = [("a", START - HOUR), ("b", START - 5), ("c", START - 2 * HOUR)]
+        memory.add([self.item(*item) for item in items], START)
+        found = n.collect_attempts(memory.flows.values())
+        self.assertEqual([a.last for a in found.values()], [START - 5])
+
+    def test_last_attempt_stays_open_without_a_time(self):
+        found = n.collect_attempts([flow(PLUG["mac"], "8.8.8.8")])
+        self.assertEqual([a.last for a in found.values()], [None])
+
     def test_same_entry_counts_once_with_its_latest_count(self):
         memory = n.FlowMemory()
         memory.add([self.item("a", START, 2)], START)

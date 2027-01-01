@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .analyzer import Category, Report
 from .const import DOMAIN
@@ -204,6 +205,10 @@ def _describe_device(device: DeviceResult) -> dict[str, Any]:
     if device.attempts:
         result["attempts_24h"] = device.attempts.count
         result["top_destinations"] = device.attempts.destinations
+        if device.attempts.last is not None:
+            result["last_attempt"] = dt_util.utc_from_timestamp(
+                device.attempts.last // 1000
+            ).isoformat()
     # Bei gesperrten Geräten zählt UniFi auch erlaubte Ausnahmen mit. Als Zahl
     # daneben sähe das nach Kontakt nach außen aus.
     if device.traffic and device.status is Status.ACTIVE:

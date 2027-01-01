@@ -46,6 +46,8 @@ every hour and whenever an integration changes.
 
 These use the connection of your existing UniFi integration. All values cover
 24 hours and update every 30 minutes. The devices are in the `devices` attribute.
+For blocked attempts it includes the count, the top destinations and the time of the
+last attempt (`last_attempt`).
 
 | Sensor | Meaning |
 |---|---|
@@ -63,7 +65,9 @@ or after a gap of more than 5 hours, "Blocked devices without attempts" is
 unknown for one day.
 
 Devices count if Home Assistant knows them or if they are in a separate VLAN. Add
-more devices through **Configure**.
+more devices through **Configure**. You can also exclude devices there that are not
+part of your smart home, such as computers, phones or a NAS. They are then listed
+under "Devices not counted".
 
 So far this has been tested with a single gateway, a UniFi Cloud Gateway Ultra
 with the zone-based firewall. Other gateways and the older firewall without zones

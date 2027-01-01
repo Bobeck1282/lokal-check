@@ -67,7 +67,8 @@ class FakeApi:
             }
             data = [{"data": [flow], "total_element_count": 1, "has_next": False}]
         else:
-            data = [{"client_usage_by_app": []}]
+            usage = {"client": {"mac": PHONE}, "usage_by_app": [{"total_bytes": 5_250_000}]}
+            data = [{"client_usage_by_app": [usage]}]
         return {"data": data}
 
 
@@ -143,11 +144,14 @@ async def test_network(hass, unifi, hass_storage):
     assert trying.state == "1"
     assert trying.attributes["incomplete"] is False
     assert trying.attributes["devices"][0]["attempts_24h"] == 3
+    last = dt_util.parse_datetime(trying.attributes["devices"][0]["last_attempt"])
+    assert 0 <= (dt_util.utcnow() - last).total_seconds() < 60
     # Noch keine vollen 24 Stunden beobachtet.
     quiet = hass.states.get("sensor.lokal_check_blocked_devices_without_attempts")
     assert quiet.state == "unknown"
     other = hass.states.get("sensor.lokal_check_devices_not_counted")
     assert other.attributes["devices"][0]["name"] == "Acme (…00:03)"
+    assert other.attributes["devices"][0]["traffic_mb_24h"] == 5.25
 
     # Die Diagnose darf keine Adressen oder Namen enthalten.
     text = str(await async_get_config_entry_diagnostics(hass, entry))

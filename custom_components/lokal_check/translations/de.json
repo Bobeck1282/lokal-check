@@ -23,7 +23,8 @@
           "net_exclude": "Netzwerk: Geräte nicht zählen"
         },
         "data_description": {
-          "net_include": "Automatisch zählen Geräte, die Home Assistant kennt oder die in einem eigenen VLAN sind."
+          "net_include": "Automatisch zählen Geräte, die Home Assistant kennt oder die in einem eigenen VLAN sind.",
+          "net_exclude": "Zum Beispiel PCs, Handys oder ein NAS. Sie stehen dann unter „Nicht gezählte Geräte“ und verändern den Netzwerk-Score nicht."
         }
       }
     },

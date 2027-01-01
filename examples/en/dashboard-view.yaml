@@ -61,6 +61,9 @@ sections:
         heading: Outside contact (24 hours)
         heading_style: title
         icon: mdi:cloud-upload-outline
+      - type: heading
+        heading: Smart home devices
+        heading_style: subtitle
       - type: markdown
         grid_options: { columns: full }
         content: |
@@ -71,8 +74,25 @@ sections:
           {% else %}
           | Device | Network | Data |
           |---|---|---:|
-          {% for d in devices %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
-          {% endfor %}
+          {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | | **{{ devices | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
+          {% endif %}
+      - type: heading
+        heading: Other devices (not counted)
+        heading_style: subtitle
+      - type: markdown
+        grid_options: { columns: full }
+        content: |
+          {% set e = 'sensor.lokal_check_devices_not_counted' %}
+          {% set devices = state_attr(e, 'devices') or [] %}
+          {% set devices = devices | selectattr('traffic_mb_24h', 'defined') | list %}
+          {% if not is_number(states(e)) %}No network data yet.
+          {% elif not devices %}No other device had outside contact.
+          {% else %}
+          | Device | Network | Data |
+          |---|---|---:|
+          {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | | **{{ devices | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
           {% endif %}
       - type: heading
         heading: Blocked attempts (24 hours)
@@ -89,7 +109,7 @@ sections:
           | Device | Attempts | Top destination |
           |---|---:|---|
           {% for d in devices %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ z.ip }} ({{ z.country or '?' }}) |
-          {% endfor %}
+          {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | **{{ devices | sum(attribute='attempts_24h') }}** | |
           {% if state_attr(e, 'incomplete') %}
           The list is incomplete, there were more entries than fetched.
           {% endif %}

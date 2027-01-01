@@ -29,8 +29,8 @@
             {% else %}
             | Gerät | Netz | Daten |
             |---|---|---:|
-            {% for d in geraete %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
-            {% endfor %}
+            {% for d in geraete | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
+            {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | | **{{ geraete | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
             {% endif %}
 - title: Gesperrt, versucht es
   path: lokal-check-versuche
@@ -58,10 +58,10 @@
             {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
             {% elif not geraete %}Kein gesperrtes Gerät hat es versucht.
             {% else %}
-            | Gerät | Versuche | Häufigstes Ziel |
-            |---|---:|---|
-            {% for d in geraete %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ z.ip }} ({{ z.country or '?' }}) |
-            {% endfor %}
+            | Gerät | Versuche | Zuletzt | Häufigstes Ziel |
+            |---|---:|---|---|
+            {% for d in geraete %}{% set z = d.top_destinations[0] %}| {{ d.name | replace('|', '/') }} | {{ d.attempts_24h }} | {{ (d.last_attempt | as_datetime | as_local).strftime('%d.%m. %H:%M') if d.last_attempt is defined else '–' }} | {{ z.ip }} ({{ z.country or '?' }}) |
+            {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | **{{ geraete | sum(attribute='attempts_24h') }}** | | |
             {% if state_attr(e, 'incomplete') %}
             Die Liste ist unvollständig, es gab mehr Einträge als abgerufen.
             {% endif %}
@@ -126,5 +126,5 @@
             | Gerät | Netz | Daten |
             |---|---|---:|
             {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h ~ ' MB' if d.traffic_mb_24h is defined else '–' }} |
-            {% endfor %}
+            {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | | **{{ geraete | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
             {% endif %}
