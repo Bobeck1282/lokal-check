@@ -69,6 +69,14 @@ So far this has been tested with a single gateway, a UniFi Cloud Gateway Ultra
 with the zone-based firewall. Other gateways and the older firewall without zones
 are untested. If the query fails, the other sensors keep working.
 
+### UniFi permissions
+
+Lokal-Check has no login of its own. It uses the account of your UniFi
+integration and only reads. So far this has been tested with an administrator
+account only. Whether a view-only account is enough is not known. If you restrict
+the account, network values may be missing, and the UniFi integration itself
+[offers fewer functions](https://www.home-assistant.io/integrations/unifi).
+
 ## How the rating works
 
 - It is based on the `iot_class` in each integration's manifest.
@@ -87,6 +95,9 @@ You can correct wrong ratings through **Configure** on the integration.
   can still contact its manufacturer. The network sensors show that.
 - UniFi does not provide destinations of allowed connections, only the amount of
   data.
+- It is not certain that this amount only covers internet traffic. On the tested
+  gateway, local traffic does not seem to count. If it does, an allowed device may
+  wrongly show up as having outside contact. Blocked devices are not affected.
 - "Blocked" still allows single exceptions such as time servers
   (`allowed_exceptions`).
 - Some of the UniFi queries are unofficial and may stop working after an update.

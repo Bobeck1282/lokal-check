@@ -68,6 +68,14 @@ Bisher mit einem einzigen Gateway getestet, einem UniFi Cloud Gateway Ultra mit
 zonenbasierter Firewall. Andere Gateways und die ältere Firewall ohne Zonen sind
 ungetestet. Klappt die Abfrage nicht, laufen die übrigen Sensoren weiter.
 
+### UniFi-Berechtigungen
+
+Lokal-Check hat keinen eigenen Login. Es nutzt das Konto deiner UniFi-Integration
+und liest nur. Getestet ist das bisher nur mit einem Administratorkonto. Ob ein
+Konto mit reinen Leserechten (View Only) ausreicht, ist nicht bekannt. Schränkst du
+das Konto ein, können Netzwerkwerte fehlen, und die UniFi-Integration selbst
+[bietet weniger Funktionen](https://www.home-assistant.io/integrations/unifi).
+
 ## So wird bewertet
 
 - Grundlage ist die `iot_class` im Manifest jeder Integration.
@@ -85,6 +93,10 @@ Falsche Einstufungen korrigierst du über **Konfigurieren** bei der Integration.
 - Der Lokal-Score bewertet nur die Integration. Ein lokal eingebundenes Gerät
   kann trotzdem seinen Hersteller kontaktieren. Das zeigen die Netzwerk-Sensoren.
 - Ziele erlaubter Verbindungen liefert UniFi nicht, nur die Datenmenge.
+- Ob diese Datenmenge nur Internetverkehr enthält, ist nicht gesichert. Beim
+  getesteten Gateway zählt lokaler Verkehr offenbar nicht mit. Falls doch, kann ein
+  erlaubtes Gerät fälschlich als Gerät mit Außenkontakt erscheinen. Gesperrte
+  Geräte betrifft das nicht.
 - „Gesperrt“ lässt einzelne Ausnahmen wie Zeitserver zu (`allowed_exceptions`).
 - Die UniFi-Abfragen sind teils inoffiziell und können nach einem Update ausfallen.
 - Nur über YAML eingerichtete Integrationen werden nicht erfasst.
