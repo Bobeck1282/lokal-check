@@ -35,6 +35,13 @@ sections:
         icon_tap_action: { action: navigate, navigation_path: /mein-dashboard/lokal-check-kontakt }
         grid_options: { columns: 6 }
       - type: tile
+        entity: sensor.lokal_check_erlaubte_gerate_ohne_verkehr
+        name: Erlaubt, ruhig
+        color: blue
+        tap_action: { action: navigate, navigation_path: /mein-dashboard/lokal-check-erlaubt }
+        icon_tap_action: { action: navigate, navigation_path: /mein-dashboard/lokal-check-erlaubt }
+        grid_options: { columns: 6 }
+      - type: tile
         entity: sensor.lokal_check_gesperrte_gerate_mit_versuchen
         name: Gesperrt, versucht es
         color: red
@@ -54,7 +61,7 @@ sections:
         color: grey
         tap_action: { action: navigate, navigation_path: /mein-dashboard/lokal-check-nicht-gezaehlt }
         icon_tap_action: { action: navigate, navigation_path: /mein-dashboard/lokal-check-nicht-gezaehlt }
-        grid_options: { columns: 6 }
+        grid_options: { columns: 12 }
   - type: grid
     cards:
       - type: heading
@@ -85,7 +92,7 @@ sections:
         content: |
           {% set e = 'sensor.lokal_check_nicht_gezahlte_gerate' %}
           {% set geraete = state_attr(e, 'devices') or [] %}
-          {% set geraete = geraete | selectattr('traffic_mb_24h', 'defined') | list %}
+          {% set geraete = geraete | selectattr('traffic_mb_24h', 'defined') | selectattr('traffic_mb_24h', 'ge', 0.01) | list %}
           {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
           {% elif not geraete %}Kein weiteres Gerät hatte Kontakt nach außen.
           {% else %}

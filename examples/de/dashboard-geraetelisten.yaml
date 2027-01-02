@@ -1,5 +1,5 @@
 # Unterseiten zu dashboard-ansicht.yaml: je Kachel eine Geräteliste.
-# Die vier Einträge im Dashboard unter "views:" anhängen. Der Pfad
+# Die fünf Einträge im Dashboard unter "views:" anhängen. Der Pfad
 # /mein-dashboard gehört zum eigenen Dashboard und muss angepasst werden.
 - title: Mit Außenkontakt
   path: lokal-check-kontakt
@@ -31,6 +31,37 @@
             |---|---|---:|
             {% for d in geraete | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
             {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | | **{{ geraete | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
+            {% endif %}
+- title: Erlaubt, ruhig
+  path: lokal-check-erlaubt
+  icon: mdi:cloud-off-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /mein-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Erlaubt, ruhig
+          heading_style: title
+          icon: mdi:cloud-off-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: Diese Geräte dürfen ins Internet, hatten in den letzten 24 Stunden aber weniger als 0,01 MB Verkehr. Das können zum Beispiel Zeitabfragen sein.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set e = 'sensor.lokal_check_erlaubte_gerate_ohne_verkehr' %}
+            {% set geraete = state_attr(e, 'devices') or [] %}
+            {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
+            {% elif not geraete %}Zurzeit ist hier kein Gerät.
+            {% else %}
+            | Gerät | Netz | Daten |
+            |---|---|---:|
+            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ '–' if d.traffic_mb_24h is not defined else 'unter 0,01 MB' if d.traffic_mb_24h < 0.01 else d.traffic_mb_24h ~ ' MB' }} |
+            {% endfor %}
             {% endif %}
 - title: Gesperrt, versucht es
   path: lokal-check-versuche
@@ -125,6 +156,6 @@
             {% else %}
             | Gerät | Netz | Daten |
             |---|---|---:|
-            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h ~ ' MB' if d.traffic_mb_24h is defined else '–' }} |
+            {% for d in geraete | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ '–' if d.traffic_mb_24h is not defined else 'unter 0,01 MB' if d.traffic_mb_24h < 0.01 else d.traffic_mb_24h ~ ' MB' }} |
             {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | | **{{ geraete | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
             {% endif %}

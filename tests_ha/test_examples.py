@@ -7,7 +7,7 @@ from homeassistant.helpers.template import Template
 import pytest
 import yaml
 
-from .test_integration import setup, unifi  # noqa: F401
+from .test_integration import PHONE, setup, unifi  # noqa: F401
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
 
@@ -22,6 +22,28 @@ def contents(node):
             yield node["content"]
         for item in node.values():
             yield from contents(item)
+
+
+@pytest.mark.parametrize(
+    ("language", "tiny"), [("en", "under 0.01 MB"), ("de", "unter 0,01 MB")]
+)
+@pytest.mark.parametrize("counted", [True, False])
+async def test_tiny_traffic(hass, unifi, language, tiny, counted):  # noqa: F811
+    """Kleinste Mengen stehen in den Listen, nicht beim Außenkontakt."""
+    hass.config.language = language
+    unifi.phone_bytes = 304
+    await setup(hass, net_include=[PHONE] if counted else [])
+    texts = {
+        file.name: "\n".join(
+            Template(c, hass).async_render(parse_result=False)
+            for c in contents(yaml.safe_load(file.read_text("utf-8")))
+        )
+        for file in (EXAMPLES / language).glob("dashboard-*.yaml")
+    }
+    lists = next(t for name, t in texts.items() if "list" in name)
+    view = next(t for name, t in texts.items() if "list" not in name)
+    assert lists.count(f"| Acme (…00:03) | Main | {tiny} |") == 1
+    assert "Acme" not in view
 
 
 @pytest.mark.parametrize(

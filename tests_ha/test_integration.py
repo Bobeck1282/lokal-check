@@ -31,6 +31,7 @@ class FakeApi:
     """Antwortet wie ein Gateway mit zonenbasierter Firewall."""
 
     fail = False
+    phone_bytes = 5_250_000
 
     async def request(self, request):
         if self.fail:
@@ -67,7 +68,7 @@ class FakeApi:
             }
             data = [{"data": [flow], "total_element_count": 1, "has_next": False}]
         else:
-            usage = {"client": {"mac": PHONE}, "usage_by_app": [{"total_bytes": 5_250_000}]}
+            usage = {"client": {"mac": PHONE}, "usage_by_app": [{"total_bytes": self.phone_bytes}]}
             data = [{"client_usage_by_app": [usage]}]
         return {"data": data}
 
@@ -163,6 +164,16 @@ async def test_network(hass, unifi, hass_storage):
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert key not in hass_storage
+
+
+async def test_tiny_traffic_is_listed_but_no_contact(hass, unifi):
+    unifi.phone_bytes = 304
+    await setup(hass, net_include=[PHONE])
+    assert hass.states.get("sensor.lokal_check_devices_with_outside_contact").state == "0"
+    assert hass.states.get("sensor.lokal_check_network_score").state == "100.0"
+    idle = hass.states.get("sensor.lokal_check_allowed_devices_without_traffic")
+    assert idle.state == "1"
+    assert idle.attributes["devices"][0]["traffic_mb_24h"] == 0.000304
 
 
 async def test_unifi_failure_keeps_rest_running(hass, unifi):

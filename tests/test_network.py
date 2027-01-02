@@ -155,13 +155,24 @@ class EvaluateTest(unittest.TestCase):
 
     def test_traffic_of_blocked_device_is_no_contact(self):
         usage = [
-            {"client": {"mac": d["mac"]}, "usage_by_app": [{"total_bytes": 500}]}
+            {"client": {"mac": d["mac"]}, "usage_by_app": [{"total_bytes": 50_000}]}
             for d in (CAMERA, PLUG)
         ]
         report = self.evaluate(usage=usage)
         self.assertEqual([d.mac for d in report.of(S.ACTIVE)], [CAMERA["mac"]])
         self.assertEqual([d.mac for d in report.of(S.QUIET)], [PLUG["mac"]])
         self.assertEqual(report.score, 50.0)
+
+    def test_tiny_traffic_is_no_contact(self):
+        for size, expected in ((0, S.IDLE), (152, S.IDLE), (9_999, S.IDLE), (10_000, S.ACTIVE)):
+            # Die Menge zählt je Gerät, nicht je Anwendung.
+            parts = [{"total_bytes": size // 2}, {"total_bytes": size - size // 2}]
+            usage = [{"client": {"mac": CAMERA["mac"]}, "usage_by_app": parts}]
+            with self.subTest(size):
+                report = self.evaluate(usage=usage)
+                found = next(d for d in report.devices if d.mac == CAMERA["mac"])
+                self.assertEqual((found.status, found.traffic), (expected, size))
+                self.assertEqual(report.score, 50.0 if expected is S.ACTIVE else 100.0)
 
     def test_who_counts(self):
         mac = PHONE["mac"]

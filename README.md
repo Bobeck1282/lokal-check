@@ -52,10 +52,10 @@ last attempt (`last_attempt`).
 | Sensor | Meaning |
 |---|---|
 | Network score | Share of counted devices without outside contact |
-| Devices with outside contact | Internet allowed and traffic seen |
+| Devices with outside contact | Internet allowed and at least 10 KB of traffic |
 | Blocked devices with attempts | The firewall blocked connections to the internet |
 | Blocked devices without attempts | Unknown until a full 24 hours have been observed |
-| Allowed devices without traffic | May use the internet but do not |
+| Allowed devices without traffic | May use the internet but had less than 10 KB of traffic |
 | Devices with unclear access | A firewall rule could not be evaluated |
 | Devices not counted | Not part of the score |
 
@@ -63,6 +63,10 @@ Some gateways show blocked connections for a few hours only. Lokal-Check
 therefore remembers them for 24 hours itself, even across a restart. After setup,
 or after a gap of more than 5 hours, "Blocked devices without attempts" is
 unknown for one day.
+
+Less than 10 KB in 24 hours does not count as outside contact. This way, plain time
+queries (about 150 bytes each) do not lower the score. The devices are listed with
+their amount of data under "Allowed devices without traffic".
 
 Devices count if Home Assistant knows them or if they are in a separate VLAN. Add
 more devices through **Configure**. You can also exclude devices there that are not
@@ -97,8 +101,9 @@ You can correct wrong ratings through **Configure** on the integration.
 
 - The local score only rates the integration. A device that is connected locally
   can still contact its manufacturer. The network sensors show that.
-- UniFi does not provide destinations of allowed connections, only the amount of
-  data.
+- The tested gateway does not provide destinations of allowed connections, only the
+  amount of data. It does not show what a device needs it for. A device that sends
+  very little to its manufacturer therefore also stays below the 10 KB limit.
 - It is not certain that this amount only covers internet traffic. On the tested
   gateway, local traffic does not seem to count. If it does, an allowed device may
   wrongly show up as having outside contact. Blocked devices are not affected.
@@ -123,6 +128,11 @@ You can correct wrong ratings through **Configure** on the integration.
 Templates are in [examples/en](examples/en): a dashboard view, matching device
 lists, and an automation that reports new outside contact to your phone. You need
 to change the sensor names, phone and path.
+
+For many devices, the forum has a
+[variant with search, sorting and expandable lists](https://community.simon42.com/t/integration-lokal-check-wie-lokal-ist-euer-smart-home-wirklich/99080/23)
+(in German). It comes from the community and needs the Flex Table Card and the
+Expander Card.
 
 Simple Markdown card:
 

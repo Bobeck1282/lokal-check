@@ -35,6 +35,13 @@ sections:
         icon_tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-contact }
         grid_options: { columns: 6 }
       - type: tile
+        entity: sensor.lokal_check_allowed_devices_without_traffic
+        name: Allowed, quiet
+        color: blue
+        tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-allowed }
+        icon_tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-allowed }
+        grid_options: { columns: 6 }
+      - type: tile
         entity: sensor.lokal_check_blocked_devices_with_attempts
         name: Blocked, trying
         color: red
@@ -54,7 +61,7 @@ sections:
         color: grey
         tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-not-counted }
         icon_tap_action: { action: navigate, navigation_path: /my-dashboard/lokal-check-not-counted }
-        grid_options: { columns: 6 }
+        grid_options: { columns: 12 }
   - type: grid
     cards:
       - type: heading
@@ -85,7 +92,7 @@ sections:
         content: |
           {% set e = 'sensor.lokal_check_devices_not_counted' %}
           {% set devices = state_attr(e, 'devices') or [] %}
-          {% set devices = devices | selectattr('traffic_mb_24h', 'defined') | list %}
+          {% set devices = devices | selectattr('traffic_mb_24h', 'defined') | selectattr('traffic_mb_24h', 'ge', 0.01) | list %}
           {% if not is_number(states(e)) %}No network data yet.
           {% elif not devices %}No other device had outside contact.
           {% else %}

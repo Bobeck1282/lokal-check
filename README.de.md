@@ -50,10 +50,10 @@ Zeitpunkt des letzten Versuchs (`last_attempt`).
 | Sensor | Bedeutung |
 |---|---|
 | Netzwerk-Score | Anteil der gezählten Geräte ohne Außenkontakt |
-| Geräte mit Außenkontakt | Internet erlaubt und Verkehr vorhanden |
+| Geräte mit Außenkontakt | Internet erlaubt und mindestens 10 KB Verkehr |
 | Gesperrte Geräte mit Versuchen | Firewall hat Verbindungen ins Internet blockiert |
 | Gesperrte Geräte ohne Versuche | Unbekannt, solange keine vollständigen 24 Stunden vorliegen |
-| Erlaubte Geräte ohne Verkehr | Dürften ins Internet, tun es aber nicht |
+| Erlaubte Geräte ohne Verkehr | Dürfen ins Internet, hatten aber weniger als 10 KB Verkehr |
 | Geräte mit unklarem Zugang | Firewall-Regel nicht auswertbar |
 | Nicht gezählte Geräte | Gehen nicht in den Score ein |
 
@@ -61,6 +61,10 @@ Manche Gateways zeigen blockierte Verbindungen nur wenige Stunden. Lokal-Check
 merkt sie sich deshalb selbst 24 Stunden, auch über einen Neustart. Nach der
 Einrichtung oder einer Pause von mehr als 5 Stunden ist „Gesperrte Geräte ohne
 Versuche“ einen Tag lang unbekannt.
+
+Weniger als 10 KB in 24 Stunden zählen nicht als Außenkontakt. So drücken reine
+Zeitabfragen (rund 150 Byte je Abfrage) den Score nicht. Die Geräte stehen mit ihrer
+Datenmenge unter „Erlaubte Geräte ohne Verkehr“.
 
 Gezählt werden Geräte, die Home Assistant kennt oder die in einem eigenen VLAN
 sind. Weitere Geräte nimmst du über **Konfigurieren** auf. Dort schließt du auch
@@ -95,7 +99,9 @@ Falsche Einstufungen korrigierst du über **Konfigurieren** bei der Integration.
 
 - Der Lokal-Score bewertet nur die Integration. Ein lokal eingebundenes Gerät
   kann trotzdem seinen Hersteller kontaktieren. Das zeigen die Netzwerk-Sensoren.
-- Ziele erlaubter Verbindungen liefert UniFi nicht, nur die Datenmenge.
+- Ziele erlaubter Verbindungen liefert das getestete Gateway nicht, nur die
+  Datenmenge. Wofür ein Gerät sie braucht, ist daraus nicht zu erkennen. Auch wer nur
+  sehr wenig an einen Hersteller sendet, bleibt deshalb unter der Grenze von 10 KB.
 - Ob diese Datenmenge nur Internetverkehr enthält, ist nicht gesichert. Beim
   getesteten Gateway zählt lokaler Verkehr offenbar nicht mit. Falls doch, kann ein
   erlaubtes Gerät fälschlich als Gerät mit Außenkontakt erscheinen. Gesperrte
@@ -121,6 +127,10 @@ Falsche Einstufungen korrigierst du über **Konfigurieren** bei der Integration.
 Vorlagen liegen in [examples/de](examples/de): eine Dashboard-Ansicht, Gerätelisten
 dazu und eine Automation, die neuen Außenkontakt aufs Handy meldet. Sensornamen,
 Handy und Pfad musst du anpassen.
+
+Für viele Geräte gibt es im Forum eine
+[Variante mit Suche, Sortierung und aufklappbaren Listen](https://community.simon42.com/t/integration-lokal-check-wie-lokal-ist-euer-smart-home-wirklich/99080/23).
+Sie stammt aus der Community und braucht die Flex Table Card und die Expander Card.
 
 Einfache Markdown-Karte:
 
