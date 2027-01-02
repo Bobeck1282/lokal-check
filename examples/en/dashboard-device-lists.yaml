@@ -117,8 +117,11 @@
             {% else %}
             | Device | Network | Data |
             |---|---|---:|
-            {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+            {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ 'under 0.01 MB' if d.traffic_mb_24h < 0.01 else d.traffic_mb_24h ~ ' MB' }} |
             {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | | **{{ devices | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
+            {% if devices | selectattr('traffic_mb_24h', 'lt', 0.01) | list %}
+            Very small amounts may be plain time queries.
+            {% endif %}
             {% endif %}
 - title: Allowed, quiet
   path: lokal-check-allowed
@@ -137,7 +140,7 @@
         - type: markdown
           text_only: true
           grid_options: { columns: full }
-          content: These devices may use the internet but had less than 0.01 MB of traffic in the last 24 hours. These may be time queries, for example.
+          content: These devices may use the internet but had no traffic in the last 24 hours.
         - type: markdown
           grid_options: { columns: full }
           content: |
@@ -146,9 +149,9 @@
             {% if not is_number(states(e)) %}No network data yet.
             {% elif not devices %}No device here right now.
             {% else %}
-            | Device | Network | Data |
-            |---|---|---:|
-            {% for d in devices | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ '–' if d.traffic_mb_24h is not defined else 'under 0.01 MB' if d.traffic_mb_24h < 0.01 else d.traffic_mb_24h ~ ' MB' }} |
+            | Device | Network | Integration |
+            |---|---|---|
+            {% for d in devices | sort(attribute='name') %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.integration | default('–') }} |
             {% endfor %}
             {% endif %}
 - title: Blocked, trying

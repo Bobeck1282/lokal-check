@@ -87,8 +87,11 @@ sections:
           {% else %}
           | Gerät | Netz | Daten |
           |---|---|---:|
-          {% for d in geraete | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% for d in geraete | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ 'unter 0,01 MB' if d.traffic_mb_24h < 0.01 else d.traffic_mb_24h ~ ' MB' }} |
           {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | | **{{ geraete | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
+          {% if geraete | selectattr('traffic_mb_24h', 'lt', 0.01) | list %}
+          Sehr kleine Mengen können reine Zeitabfragen sein.
+          {% endif %}
           {% endif %}
       - type: heading
         heading: Weitere Geräte (nicht gezählt)
@@ -98,13 +101,13 @@ sections:
         content: |
           {% set e = 'sensor.lokal_check_nicht_gezahlte_gerate' %}
           {% set geraete = state_attr(e, 'devices') or [] %}
-          {% set geraete = geraete | selectattr('traffic_mb_24h', 'defined') | selectattr('traffic_mb_24h', 'ge', 0.01) | list %}
+          {% set geraete = geraete | selectattr('traffic_mb_24h', 'defined') | list %}
           {% if not is_number(states(e)) %}Noch keine Netzwerkdaten.
           {% elif not geraete %}Kein weiteres Gerät hatte Kontakt nach außen.
           {% else %}
           | Gerät | Netz | Daten |
           |---|---|---:|
-          {% for d in geraete | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% for d in geraete | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ 'Standard' if d.network == 'Default' else d.network }} | {{ 'unter 0,01 MB' if d.traffic_mb_24h < 0.01 else d.traffic_mb_24h ~ ' MB' }} |
           {% endfor %}| **{{ geraete | count }} {{ 'Gerät' if geraete | count == 1 else 'Geräte' }}** | | **{{ geraete | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
           {% endif %}
       - type: heading

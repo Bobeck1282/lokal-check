@@ -81,11 +81,15 @@ async def test_what_is_not_local(hass, language, row, loaded):
 
 
 @pytest.mark.parametrize(
-    ("language", "tiny"), [("en", "under 0.01 MB"), ("de", "unter 0,01 MB")]
+    ("language", "tiny", "note"),
+    [
+        ("en", "under 0.01 MB", "time queries"),
+        ("de", "unter 0,01 MB", "Zeitabfragen"),
+    ],
 )
 @pytest.mark.parametrize("counted", [True, False])
-async def test_tiny_traffic(hass, unifi, language, tiny, counted):  # noqa: F811
-    """Kleinste Mengen stehen in den Listen, nicht beim Außenkontakt."""
+async def test_tiny_traffic(hass, unifi, language, tiny, note, counted):  # noqa: F811
+    """Kleinste Mengen zählen als Kontakt und stehen nicht als 0 da."""
     hass.config.language = language
     unifi.phone_bytes = 304
     await setup(hass, net_include=[PHONE] if counted else [])
@@ -96,10 +100,11 @@ async def test_tiny_traffic(hass, unifi, language, tiny, counted):  # noqa: F811
         )
         for file in (EXAMPLES / language).glob("dashboard-*.yaml")
     }
-    lists = next(t for name, t in texts.items() if "list" in name)
-    view = next(t for name, t in texts.items() if "list" not in name)
-    assert lists.count(f"| Acme (…00:03) | Main | {tiny} |") == 1
-    assert "Acme" not in view
+    for text in texts.values():
+        # Die Zeile steht direkt über der Summe, der Hinweis erst nach der Tabelle.
+        assert text.count(f"| Acme (…00:03) | Main | {tiny} |\n| **1 ") == 1
+        assert bool(re.search(rf" MB\*\* \|\n\n[^|\n]*{note}", text)) is counted
+        assert (note in text) is counted
 
 
 @pytest.mark.parametrize(

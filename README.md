@@ -52,10 +52,10 @@ last attempt (`last_attempt`).
 | Sensor | Meaning |
 |---|---|
 | Network score | Share of counted devices without outside contact |
-| Devices with outside contact | Internet allowed and at least 10 KB of traffic |
+| Devices with outside contact | Internet allowed and traffic seen, even very little |
 | Blocked devices with attempts | The firewall blocked connections to the internet |
 | Blocked devices without attempts | Unknown until a full 24 hours have been observed |
-| Allowed devices without traffic | May use the internet but had less than 10 KB of traffic |
+| Allowed devices without traffic | May use the internet but do not |
 | Devices with unclear access | A firewall rule could not be evaluated |
 | Devices not counted | Not part of the score |
 
@@ -64,9 +64,14 @@ therefore remembers them for 24 hours itself, even across a restart. After setup
 or after a gap of more than 5 hours, "Blocked devices without attempts" is
 unknown for one day.
 
-Less than 10 KB in 24 hours does not count as outside contact. This way, plain time
-queries (about 150 bytes each) do not lower the score. The devices are listed with
-their amount of data under "Allowed devices without traffic".
+Whether UniFi logs blocked connections at all depends on the gateway. On UDM Pro, UCG
+Max, UCG Fiber and larger models, logging of the default block policy is
+[off by default according to Ubiquiti](https://help.ui.com/hc/en-us/articles/32201256219799-Traffic-Flows-and-Traffic-Logging-in-UniFi-Network).
+Turn it on there, otherwise blocked devices may wrongly show up as "without attempts".
+
+Even very little traffic counts as outside contact. A device with less than 0.01 MB in
+24 hours may only be asking for the time (about 150 bytes per query). Lokal-Check
+cannot tell for sure.
 
 Devices count if Home Assistant knows them or if they are in a separate VLAN. Add
 more devices through **Configure**. You can also exclude devices there that are not
@@ -101,9 +106,9 @@ You can correct wrong ratings through **Configure** on the integration.
 
 - The local score only rates the integration. A device that is connected locally
   can still contact its manufacturer. The network sensors show that.
-- The tested gateway does not provide destinations of allowed connections, only the
-  amount of data. It does not show what a device needs it for. A device that sends
-  very little to its manufacturer therefore also stays below the 10 KB limit.
+- Lokal-Check does not show destinations of allowed connections, only the amount of
+  data. The tested gateway does not provide them, larger models such as the UCG Fiber
+  do.
 - It is not certain that this amount only covers internet traffic. On the tested
   gateway, local traffic does not seem to count. If it does, an allowed device may
   wrongly show up as having outside contact. Blocked devices are not affected.

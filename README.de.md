@@ -50,10 +50,10 @@ Zeitpunkt des letzten Versuchs (`last_attempt`).
 | Sensor | Bedeutung |
 |---|---|
 | Netzwerk-Score | Anteil der gezählten Geräte ohne Außenkontakt |
-| Geräte mit Außenkontakt | Internet erlaubt und mindestens 10 KB Verkehr |
+| Geräte mit Außenkontakt | Internet erlaubt und Verkehr vorhanden, auch sehr wenig |
 | Gesperrte Geräte mit Versuchen | Firewall hat Verbindungen ins Internet blockiert |
 | Gesperrte Geräte ohne Versuche | Unbekannt, solange keine vollständigen 24 Stunden vorliegen |
-| Erlaubte Geräte ohne Verkehr | Dürfen ins Internet, hatten aber weniger als 10 KB Verkehr |
+| Erlaubte Geräte ohne Verkehr | Dürften ins Internet, tun es aber nicht |
 | Geräte mit unklarem Zugang | Firewall-Regel nicht auswertbar |
 | Nicht gezählte Geräte | Gehen nicht in den Score ein |
 
@@ -62,9 +62,15 @@ merkt sie sich deshalb selbst 24 Stunden, auch über einen Neustart. Nach der
 Einrichtung oder einer Pause von mehr als 5 Stunden ist „Gesperrte Geräte ohne
 Versuche“ einen Tag lang unbekannt.
 
-Weniger als 10 KB in 24 Stunden zählen nicht als Außenkontakt. So drücken reine
-Zeitabfragen (rund 150 Byte je Abfrage) den Score nicht. Die Geräte stehen mit ihrer
-Datenmenge unter „Erlaubte Geräte ohne Verkehr“.
+Ob UniFi blockierte Verbindungen überhaupt protokolliert, hängt vom Gateway ab. Bei
+UDM Pro, UCG Max, UCG Fiber und größeren Modellen ist das Protokoll der
+Standard-Sperrregel [laut Ubiquiti](https://help.ui.com/hc/en-us/articles/32201256219799-Traffic-Flows-and-Traffic-Logging-in-UniFi-Network)
+ab Werk aus. Schalte es dort ein, sonst können gesperrte Geräte fälschlich als „ohne
+Versuche“ erscheinen.
+
+Auch sehr wenig Verkehr zählt als Außenkontakt. Ein Gerät mit weniger als 0,01 MB in
+24 Stunden fragt vielleicht nur die Uhrzeit ab (rund 150 Byte je Abfrage). Sicher
+erkennen kann Lokal-Check das nicht.
 
 Gezählt werden Geräte, die Home Assistant kennt oder die in einem eigenen VLAN
 sind. Weitere Geräte nimmst du über **Konfigurieren** auf. Dort schließt du auch
@@ -99,9 +105,8 @@ Falsche Einstufungen korrigierst du über **Konfigurieren** bei der Integration.
 
 - Der Lokal-Score bewertet nur die Integration. Ein lokal eingebundenes Gerät
   kann trotzdem seinen Hersteller kontaktieren. Das zeigen die Netzwerk-Sensoren.
-- Ziele erlaubter Verbindungen liefert das getestete Gateway nicht, nur die
-  Datenmenge. Wofür ein Gerät sie braucht, ist daraus nicht zu erkennen. Auch wer nur
-  sehr wenig an einen Hersteller sendet, bleibt deshalb unter der Grenze von 10 KB.
+- Ziele erlaubter Verbindungen zeigt Lokal-Check nicht, nur die Datenmenge. Das
+  getestete Gateway liefert sie nicht, größere Modelle wie das UCG Fiber schon.
 - Ob diese Datenmenge nur Internetverkehr enthält, ist nicht gesichert. Beim
   getesteten Gateway zählt lokaler Verkehr offenbar nicht mit. Falls doch, kann ein
   erlaubtes Gerät fälschlich als Gerät mit Außenkontakt erscheinen. Gesperrte

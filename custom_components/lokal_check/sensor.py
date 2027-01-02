@@ -21,7 +21,7 @@ from homeassistant.util import dt as dt_util
 from .analyzer import Category, Report
 from .const import DOMAIN
 from .coordinator import LokalCheckConfigEntry, LokalCheckCoordinator
-from .network import MIN_CONTACT_BYTES, DeviceResult, NetworkReport, Status
+from .network import DeviceResult, NetworkReport, Status
 from .network_coordinator import NetworkCoordinator
 
 PARALLEL_UPDATES = 0
@@ -211,9 +211,9 @@ def _describe_device(device: DeviceResult) -> dict[str, Any]:
             ).isoformat()
     # Bei gesperrten Geräten zählt UniFi auch erlaubte Ausnahmen mit. Als Zahl
     # daneben sähe das nach Kontakt nach außen aus.
-    if device.traffic and device.status in (Status.ACTIVE, Status.IDLE):
+    if device.traffic and device.status is Status.ACTIVE:
         # Sehr kleine Mengen nicht auf 0 runden, das sähe nach "nichts" aus.
-        digits = 2 if device.traffic >= MIN_CONTACT_BYTES else 6
+        digits = 2 if device.traffic >= 10_000 else 6
         result["traffic_mb_24h"] = round(device.traffic / 1_000_000, digits)
     return result
 

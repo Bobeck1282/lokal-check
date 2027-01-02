@@ -166,14 +166,15 @@ async def test_network(hass, unifi, hass_storage):
     assert key not in hass_storage
 
 
-async def test_tiny_traffic_is_listed_but_no_contact(hass, unifi):
+async def test_tiny_traffic_is_contact_and_not_rounded_to_zero(hass, unifi):
     unifi.phone_bytes = 304
     await setup(hass, net_include=[PHONE])
-    assert hass.states.get("sensor.lokal_check_devices_with_outside_contact").state == "0"
-    assert hass.states.get("sensor.lokal_check_network_score").state == "100.0"
+    contact = hass.states.get("sensor.lokal_check_devices_with_outside_contact")
+    assert contact.state == "1"
+    assert contact.attributes["devices"][0]["traffic_mb_24h"] == 0.000304
+    assert hass.states.get("sensor.lokal_check_network_score").state == "50.0"
     idle = hass.states.get("sensor.lokal_check_allowed_devices_without_traffic")
-    assert idle.state == "1"
-    assert idle.attributes["devices"][0]["traffic_mb_24h"] == 0.000304
+    assert idle.state == "0"
 
 
 async def test_unifi_failure_keeps_rest_running(hass, unifi):

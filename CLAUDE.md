@@ -1,7 +1,7 @@
 # Lokal-Check: Notizen für die Weiterarbeit
 
 Home-Assistant-Integration, die zeigt, wie lokal ein Smart Home läuft und welche
-Geräte Kontakt nach außen haben. Stand: 0.4.1, läuft auf Home Assistant 2026.12.
+Geräte Kontakt nach außen haben. Stand: 0.4.2, läuft auf Home Assistant 2026.12.
 
 ## Aufbau
 
@@ -26,8 +26,9 @@ immer gemeinsam ändern.
 - Verkehr eines gesperrten Geräts zählt nicht als Außenkontakt.
 - Das getestete Gateway zeigt blockierte Verbindungen nur rund 6 Stunden. Deshalb
   merkt sich `FlowMemory` sie 24 Stunden, gespeichert im HA-Speicher.
-- Unter 10 KB in 24 Stunden gilt nicht als Außenkontakt (`MIN_CONTACT_BYTES`), sonst
-  drücken reine Zeitabfragen den Score. Die Geräte bleiben mit Datenmenge sichtbar.
+- Jeder Verkehr eines erlaubten Geräts ist Außenkontakt, auch eine Zeitabfrage. Die
+  Grenze von 10 KB aus 0.4.1 wurde nach einem Einwand aus dem Forum zurückgenommen,
+  weil sie Kontakt verdeckt. Kleine Mengen werden nur nicht auf 0 gerundet.
 - Fehlende Daten ergeben "unbekannt", nie 0.
 - Nicht auswertbare Firewall-Regeln ergeben "unklar", es wird nicht geraten.
 - Gezählt werden Geräte, die Home Assistant kennt, oder die in einem eigenen VLAN
@@ -45,8 +46,10 @@ immer gemeinsam ändern.
 
 - [ ] Mit anderen UniFi-Gateways, einfacher Firewall ohne Zonen und mehreren
       UniFi-Einträgen testen
-- [ ] Ein Nutzer sieht in der UniFi-Oberfläche auch Ziele erlaubter Verbindungen. Klären,
-      mit welchem Gateway und ob sie sich abfragen lassen
+- [ ] UDM Pro, UCG Max, UCG Fiber und größere Modelle protokollieren laut Ubiquiti auch
+      erlaubte Verbindungen. Klären, ob sich die Ziele abfragen lassen
+- [ ] Bei diesen Gateways ist das Protokoll der Standard-Sperrregel ab Werk aus. Prüfen,
+      ob sich das erkennen lässt, damit „ohne Versuche“ dann unbekannt bleibt
 - [ ] Kommt UniFi nach der Einrichtung dazu, muss Lokal-Check neu geladen werden
 - [ ] Meldung erkennt Geräte am Namen, Umbenennen löst eine Meldung aus
 - [ ] Kommentare im Code sind deutsch

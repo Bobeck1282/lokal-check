@@ -19,9 +19,6 @@ DAY_MS = 24 * 60 * 60 * 1000
 # Das getestete Gateway zeigt blockierte Verbindungen nur rund 6 Stunden lang.
 # Längere Pausen zwischen zwei Abfragen können deshalb Lücken hinterlassen.
 MAX_GAP_MS = 5 * 60 * 60 * 1000
-# Weniger in 24 Stunden ist kein Außenkontakt. Eine Zeitabfrage braucht rund
-# 150 Byte, damit bleibt Platz für etwa 60 davon.
-MIN_CONTACT_BYTES = 10_000
 
 
 class Access(StrEnum):
@@ -35,8 +32,8 @@ class Access(StrEnum):
 class Status(StrEnum):
     """Ergebnis für ein Gerät."""
 
-    ACTIVE = "active"  # erlaubt, mit nennenswertem Verkehr
-    IDLE = "idle"  # erlaubt, ohne oder mit sehr wenig Verkehr
+    ACTIVE = "active"  # erlaubt, mit Verkehr, auch sehr wenig
+    IDLE = "idle"  # erlaubt, ohne Verkehr
     TRYING = "trying"  # gesperrt, versucht es
     QUIET = "quiet"  # gesperrt, ruhig
     UNCLEAR = "unclear"
@@ -426,7 +423,7 @@ def evaluate(
         tried, used = attempts.get(mac), traffic.get(mac, 0)
         status = {
             Access.UNCLEAR: Status.UNCLEAR,
-            Access.ALLOWED: Status.ACTIVE if used >= MIN_CONTACT_BYTES else Status.IDLE,
+            Access.ALLOWED: Status.ACTIVE if used else Status.IDLE,
             Access.BLOCKED: Status.TRYING if tried else Status.QUIET,
         }[access]
         counted = mac in include or (

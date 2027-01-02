@@ -87,8 +87,11 @@ sections:
           {% else %}
           | Device | Network | Data |
           |---|---|---:|
-          {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ 'under 0.01 MB' if d.traffic_mb_24h < 0.01 else d.traffic_mb_24h ~ ' MB' }} |
           {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | | **{{ devices | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
+          {% if devices | selectattr('traffic_mb_24h', 'lt', 0.01) | list %}
+          Very small amounts may be plain time queries.
+          {% endif %}
           {% endif %}
       - type: heading
         heading: Other devices (not counted)
@@ -98,13 +101,13 @@ sections:
         content: |
           {% set e = 'sensor.lokal_check_devices_not_counted' %}
           {% set devices = state_attr(e, 'devices') or [] %}
-          {% set devices = devices | selectattr('traffic_mb_24h', 'defined') | selectattr('traffic_mb_24h', 'ge', 0.01) | list %}
+          {% set devices = devices | selectattr('traffic_mb_24h', 'defined') | list %}
           {% if not is_number(states(e)) %}No network data yet.
           {% elif not devices %}No other device had outside contact.
           {% else %}
           | Device | Network | Data |
           |---|---|---:|
-          {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ d.traffic_mb_24h }} MB |
+          {% for d in devices | sort(attribute='traffic_mb_24h', reverse=true) %}| {{ d.name | replace('|', '/') }} | {{ d.network }} | {{ 'under 0.01 MB' if d.traffic_mb_24h < 0.01 else d.traffic_mb_24h ~ ' MB' }} |
           {% endfor %}| **{{ devices | count }} {{ 'device' if devices | count == 1 else 'devices' }}** | | **{{ devices | map(attribute='traffic_mb_24h', default=0) | sum | round(2) }} MB** |
           {% endif %}
       - type: heading
