@@ -124,9 +124,10 @@ Falsche Einstufungen korrigierst du über **Konfigurieren** bei der Integration.
 
 ## Dashboard und Benachrichtigung
 
-Vorlagen liegen in [examples/de](examples/de): eine Dashboard-Ansicht, Gerätelisten
-dazu und eine Automation, die neuen Außenkontakt aufs Handy meldet. Sensornamen,
-Handy und Pfad musst du anpassen.
+Vorlagen liegen in [examples/de](examples/de): eine Dashboard-Ansicht, Listen
+dazu und eine Automation, die neuen Außenkontakt aufs Handy meldet. Ein Tipp auf eine
+Anzeige oder Kachel öffnet die passende Liste, zum Beispiel was nicht lokal ist.
+Sensornamen, Handy und Pfad musst du anpassen.
 
 Für viele Geräte gibt es im Forum eine
 [Variante mit Suche, Sortierung und aufklappbaren Listen](https://community.simon42.com/t/integration-lokal-check-wie-lokal-ist-euer-smart-home-wirklich/99080/23).

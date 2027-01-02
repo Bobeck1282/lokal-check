@@ -3,8 +3,11 @@
 from pathlib import Path
 import re
 
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.entity import entity_sources
 from homeassistant.helpers.template import Template
 import pytest
+from pytest_homeassistant.common import MockConfigEntry
 import yaml
 
 from .test_integration import PHONE, setup, unifi  # noqa: F401
@@ -22,6 +25,59 @@ def contents(node):
             yield node["content"]
         for item in node.values():
             yield from contents(item)
+
+
+def paths(node):
+    """Alle Ziele beim Antippen."""
+    if isinstance(node, list):
+        for item in node:
+            yield from paths(item)
+    elif isinstance(node, dict):
+        if "navigation_path" in node:
+            yield node["navigation_path"].rsplit("/", 1)[1]
+        for item in node.values():
+            yield from paths(item)
+
+
+@pytest.mark.parametrize(
+    ("language", "row"), [("en", "| **Total** | **1** | |"), ("de", "| **Gesamt** | **1** | |")]
+)
+@pytest.mark.parametrize("loaded", [True, False])
+async def test_what_is_not_local(hass, language, row, loaded):
+    """Jede Anzeige führt zu einer Liste, und die nennt Integration und Gerät."""
+    hass.config.language = language
+    MockConfigEntry(domain="wled").add_to_hass(hass)
+    entry = MockConfigEntry(domain="tibber")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("tibber", "1")}, name="Meter|1"
+    )
+    entity = er.async_get(hass).async_get_or_create(
+        "sensor", "tibber", "1", config_entry=entry, device_id=device.id
+    )
+    if loaded:
+        entity_sources(hass)[entity.entity_id] = {"domain": "tibber"}
+    await setup(hass)
+    files = {
+        "list" in file.name: yaml.safe_load(file.read_text("utf-8"))
+        for file in (EXAMPLES / language).glob("dashboard-*.yaml")
+    }
+    views = {view["path"]: view for view in files[True]}
+    assert set(paths(files[False])) == set(views)
+
+    gauges = [c for c in files[False]["sections"][0]["cards"] if c["type"] == "gauge"]
+    texts = [
+        "\n".join(
+            Template(c, hass).async_render(parse_result=False, strict=True)
+            for c in contents(views[next(paths(gauge))])
+        )
+        for gauge in gauges
+    ]
+    assert len(texts) == 3
+    assert re.search(r"\| Tibber \| [^|]+ \|\n\| \*\*1 [Ii]ntegration\*\* \| \|", texts[0])
+    name = "Meter/1" if loaded else "–"
+    assert f"| Tibber | 1 | {name} |\n{row}" in texts[1]
+    assert "WLED" not in "".join(texts)
 
 
 @pytest.mark.parametrize(

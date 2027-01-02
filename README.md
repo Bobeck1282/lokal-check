@@ -125,9 +125,10 @@ You can correct wrong ratings through **Configure** on the integration.
 
 ## Dashboard and notification
 
-Templates are in [examples/en](examples/en): a dashboard view, matching device
-lists, and an automation that reports new outside contact to your phone. You need
-to change the sensor names, phone and path.
+Templates are in [examples/en](examples/en): a dashboard view, matching
+lists, and an automation that reports new outside contact to your phone. Tap a gauge
+or tile to open its list, for example to see what is not local. You need to change
+the sensor names, phone and path.
 
 For many devices, the forum has a
 [variant with search, sorting and expandable lists](https://community.simon42.com/t/integration-lokal-check-wie-lokal-ist-euer-smart-home-wirklich/99080/23)

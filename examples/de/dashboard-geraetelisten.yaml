@@ -1,6 +1,94 @@
-# Unterseiten zu dashboard-ansicht.yaml: je Kachel eine Geräteliste.
-# Die fünf Einträge im Dashboard unter "views:" anhängen. Der Pfad
+# Unterseiten zu dashboard-ansicht.yaml: je Anzeige und Kachel eine Liste.
+# Die sieben Einträge im Dashboard unter "views:" anhängen. Der Pfad
 # /mein-dashboard gehört zum eigenen Dashboard und muss angepasst werden.
+- title: 'Nicht lokal: Integrationen'
+  path: lokal-check-integrationen
+  icon: mdi:cloud-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /mein-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: 'Nicht lokal: Integrationen'
+          heading_style: title
+          icon: mdi:cloud-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: Diese Integrationen brauchen einen Internetdienst und senken den Wert „Integrationen“.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set liste = state_attr('sensor.lokal_check_cloud_integrationen', 'integrations') or [] %}
+            {% if not liste %}Alle bewerteten Integrationen arbeiten lokal.
+            {% else %}
+            | Integration | Grund |
+            |---|---|
+            {% for i in liste %}| {{ i.name | replace('|', '/') }} | {{ i.reason }} |
+            {% endfor %}| **{{ liste | count }} {{ 'Integration' if liste | count == 1 else 'Integrationen' }}** | |
+            {% endif %}
+        - type: heading
+          heading: Zu prüfen (zählt nicht mit)
+          heading_style: subtitle
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set liste = state_attr('sensor.lokal_check_zu_prufen', 'integrations') or [] %}
+            {% if not liste %}Hier gibt es nichts zu prüfen.
+            {% else %}
+            | Integration | Grund |
+            |---|---|
+            {% for i in liste %}| {{ i.name | replace('|', '/') }} | {{ i.reason }} |
+            {% endfor %}| **{{ liste | count }} {{ 'Integration' if liste | count == 1 else 'Integrationen' }}** | |
+            {% endif %}
+- title: 'Nicht lokal: Geräte'
+  path: lokal-check-geraete
+  icon: mdi:devices
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /mein-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: 'Nicht lokal: Geräte'
+          heading_style: title
+          icon: mdi:devices
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: Diese Geräte hängen an einer Integration, die einen Internetdienst braucht. Sie senken den Wert „Geräte“.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set liste = state_attr('sensor.lokal_check_cloud_integrationen', 'integrations') or [] %}
+            {% set liste = liste | selectattr('devices') | list %}
+            {% if not liste %}Alle bewerteten Geräte sind lokal angebunden.
+            {% else %}
+            | Integration | Anzahl | Geräte |
+            |---|---:|---|
+            {% for i in liste %}| {{ i.name | replace('|', '/') }} | {{ i.devices }} | {{ (integration_entities(i.domain) | map('device_id') | reject('none') | unique | map('device_name') | reject('none') | sort | join(', ') | replace('|', '/')) or '–' }} |
+            {% endfor %}| **Gesamt** | **{{ liste | sum(attribute='devices') }}** | |
+            {% endif %}
+        - type: heading
+          heading: Zu prüfen (zählt nicht mit)
+          heading_style: subtitle
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set liste = state_attr('sensor.lokal_check_zu_prufen', 'integrations') or [] %}
+            {% set liste = liste | selectattr('devices') | list %}
+            {% if not liste %}Hier gibt es nichts zu prüfen.
+            {% else %}
+            | Integration | Anzahl | Geräte |
+            |---|---:|---|
+            {% for i in liste %}| {{ i.name | replace('|', '/') }} | {{ i.devices }} | {{ (integration_entities(i.domain) | map('device_id') | reject('none') | unique | map('device_name') | reject('none') | sort | join(', ') | replace('|', '/')) or '–' }} |
+            {% endfor %}| **Gesamt** | **{{ liste | sum(attribute='devices') }}** | |
+            {% endif %}
 - title: Mit Außenkontakt
   path: lokal-check-kontakt
   icon: mdi:cloud-upload-outline

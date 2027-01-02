@@ -16,16 +16,22 @@ sections:
         entity: sensor.lokal_check_lokal_score
         name: Integrationen
         severity: { green: 80, yellow: 50, red: 0 }
+        tap_action: { action: navigate, navigation_path: /mein-dashboard/lokal-check-integrationen }
+        hold_action: { action: more-info }
         grid_options: { columns: 4 }
       - type: gauge
         entity: sensor.lokal_check_gerate_score
         name: Geräte
         severity: { green: 80, yellow: 50, red: 0 }
+        tap_action: { action: navigate, navigation_path: /mein-dashboard/lokal-check-geraete }
+        hold_action: { action: more-info }
         grid_options: { columns: 4 }
       - type: gauge
         entity: sensor.lokal_check_netzwerk_score
         name: Netzwerk
         severity: { green: 80, yellow: 50, red: 0 }
+        tap_action: { action: navigate, navigation_path: /mein-dashboard/lokal-check-kontakt }
+        hold_action: { action: more-info }
         grid_options: { columns: 4 }
       - type: tile
         entity: sensor.lokal_check_gerate_mit_aussenkontakt

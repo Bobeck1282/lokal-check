@@ -1,6 +1,94 @@
-# Subviews for dashboard-view.yaml: one device list per tile. Append the five
-# entries to "views:" in your dashboard. Change the sensor names and the path
+# Subviews for dashboard-view.yaml: one list per gauge and tile. Append the
+# seven entries to "views:" in your dashboard. Change the sensor names and the path
 # /my-dashboard to match your Home Assistant.
+- title: 'Not local: integrations'
+  path: lokal-check-integrations
+  icon: mdi:cloud-outline
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /my-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: 'Not local: integrations'
+          heading_style: title
+          icon: mdi:cloud-outline
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: These integrations need an internet service and lower the "Integrations" value.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set liste = state_attr('sensor.lokal_check_cloud_integrations', 'integrations') or [] %}
+            {% if not liste %}All rated integrations work locally.
+            {% else %}
+            | Integration | Reason |
+            |---|---|
+            {% for i in liste %}| {{ i.name | replace('|', '/') }} | {{ i.reason }} |
+            {% endfor %}| **{{ liste | count }} {{ 'integration' if liste | count == 1 else 'integrations' }}** | |
+            {% endif %}
+        - type: heading
+          heading: To check (does not count)
+          heading_style: subtitle
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set liste = state_attr('sensor.lokal_check_to_check', 'integrations') or [] %}
+            {% if not liste %}Nothing to check here.
+            {% else %}
+            | Integration | Reason |
+            |---|---|
+            {% for i in liste %}| {{ i.name | replace('|', '/') }} | {{ i.reason }} |
+            {% endfor %}| **{{ liste | count }} {{ 'integration' if liste | count == 1 else 'integrations' }}** | |
+            {% endif %}
+- title: 'Not local: devices'
+  path: lokal-check-devices
+  icon: mdi:devices
+  type: sections
+  max_columns: 1
+  subview: true
+  back_path: /my-dashboard/lokal-check
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: 'Not local: devices'
+          heading_style: title
+          icon: mdi:devices
+        - type: markdown
+          text_only: true
+          grid_options: { columns: full }
+          content: These devices belong to an integration that needs an internet service. They lower the "Devices" value.
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set liste = state_attr('sensor.lokal_check_cloud_integrations', 'integrations') or [] %}
+            {% set liste = liste | selectattr('devices') | list %}
+            {% if not liste %}All rated devices are connected locally.
+            {% else %}
+            | Integration | Number | Devices |
+            |---|---:|---|
+            {% for i in liste %}| {{ i.name | replace('|', '/') }} | {{ i.devices }} | {{ (integration_entities(i.domain) | map('device_id') | reject('none') | unique | map('device_name') | reject('none') | sort | join(', ') | replace('|', '/')) or '–' }} |
+            {% endfor %}| **Total** | **{{ liste | sum(attribute='devices') }}** | |
+            {% endif %}
+        - type: heading
+          heading: To check (does not count)
+          heading_style: subtitle
+        - type: markdown
+          grid_options: { columns: full }
+          content: |
+            {% set liste = state_attr('sensor.lokal_check_to_check', 'integrations') or [] %}
+            {% set liste = liste | selectattr('devices') | list %}
+            {% if not liste %}Nothing to check here.
+            {% else %}
+            | Integration | Number | Devices |
+            |---|---:|---|
+            {% for i in liste %}| {{ i.name | replace('|', '/') }} | {{ i.devices }} | {{ (integration_entities(i.domain) | map('device_id') | reject('none') | unique | map('device_name') | reject('none') | sort | join(', ') | replace('|', '/')) or '–' }} |
+            {% endfor %}| **Total** | **{{ liste | sum(attribute='devices') }}** | |
+            {% endif %}
 - title: With outside contact
   path: lokal-check-contact
   icon: mdi:cloud-upload-outline
